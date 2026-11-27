@@ -137,50 +137,53 @@
 
 /* GG Dock MVP */
 .gg-dock-container {
-  padding-bottom: 6px;
+  padding-bottom: 8px;
 }
 
 .gg-dock {
-  spacing: 8px;
-  padding: 8px 12px;
-  background-color: rgba(34, 30, 26, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 22px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+  spacing: 6px;
+  padding: 8px 14px 6px 14px;
+  background-color: rgba(48, 43, 38, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom: 1px solid rgba(245, 176, 65, 0.10);
+  border-radius: 24px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.30);
 }
 
 .gg-dock-item {
-  padding: 6px 6px 2px 6px;
+  padding: 6px 7px 2px 7px;
   border-radius: 14px;
-  transition-duration: 140ms;
+  transition-duration: 160ms;
 }
 
 .gg-dock-item:hover,
 .gg-dock-item:focus {
-  background-color: rgba(245, 176, 65, 0.14);
+  background-color: rgba(255, 255, 255, 0.10);
 }
 
 .gg-dock-item-focused {
-  background-color: rgba(245, 176, 65, 0.18);
+  background-color: rgba(245, 176, 65, 0.14);
 }
 
 .gg-dock-item-inner {
-  spacing: 3px;
+  spacing: 4px;
 }
 
 .gg-dock-icon {
-  icon-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  icon-shadow: 0 3px 8px rgba(0, 0, 0, 0.40);
 }
 
 .gg-dock-dot {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 999px;
   background-color: transparent;
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .gg-dock-dot-running {
-  background-color: rgba(247, 243, 234, 0.9);
+  background-color: rgba(250, 246, 239, 0.92);
+  box-shadow: 0 0 4px rgba(245, 176, 65, 0.35);
 }
 

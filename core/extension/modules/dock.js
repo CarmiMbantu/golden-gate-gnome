@@ -83,8 +83,10 @@ export class GGDockModule {
     _connectSignals() {
         this._connect(this._appFavorites, 'changed', () => this._rebuild());
         this._connect(this._appSystem, 'installed-changed', () => this._rebuild());
+        this._connect(this._appSystem, 'app-state-changed', () => this._rebuild());
         this._connect(this._tracker, 'tracked-windows-changed', () => this._rebuild());
         this._connect(global.window_manager, 'switch-workspace', () => this._rebuild());
+        this._connect(global.display, 'notify::focus-window', () => this._rebuild());
         this._connect(Main.layoutManager, 'monitors-changed', () => this._reposition());
     }
 
@@ -212,6 +214,23 @@ export class GGDockModule {
         inner.add_child(icon);
         inner.add_child(dot);
         btn.set_child(inner);
+
+        btn.set_pivot_point(0.5, 1.0);
+        btn.connect('notify::hover', () => {
+            const hover = btn.hover;
+            try {
+                btn.ease({
+                    scale_x: hover ? 1.12 : 1.0,
+                    scale_y: hover ? 1.12 : 1.0,
+                    translation_y: hover ? -2 : 0,
+                    duration: 140,
+                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            } catch (_e) {
+                btn.scale_x = hover ? 1.12 : 1.0;
+                btn.scale_y = hover ? 1.12 : 1.0;
+            }
+        });
 
         btn.connect('clicked', () => this._activateApp(app));
         btn.connect('button-press-event', (_actor, event) => {

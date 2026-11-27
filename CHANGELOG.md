@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 - 2026-11-27
+
+- Dock visual polish: stronger glass highlights, refined spacing/shadow, hover scale animation, focus/app-state signal updates.
+
 ## 0.6.0 - 2026-11-27
 
 - **GG Dock MVP**: new dock module with favorites + running apps, click to activate/minimize, running/focused indicators, and scoped Golden Gate styling.

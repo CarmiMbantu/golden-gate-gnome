@@ -14,7 +14,7 @@ import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
 import {GGDockModule} from './modules/dock.js';
 
-const VERSION = '0.6.0';
+const VERSION = '0.6.1';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
