@@ -90,5 +90,11 @@
       <description>Icon size for dock application icons.</description>
     </key>
 
+    <key name="animation-profile" type="s">
+      <default>'dynamic'</default>
+      <summary>Animation profile</summary>
+      <description>Animation profile: none, subtle, or dynamic.</description>
+    </key>
+
   </schema>
 </schemalist>

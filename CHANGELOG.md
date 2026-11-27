@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 - 2026-11-27
+
+- **Animations setting**: added `animation-profile` (none/subtle/dynamic) in preferences.
+- Dock hover and dock appear animations respect the selected profile (dynamic uses a bouncy/call-like ease).
+
 ## 0.7.0 - 2026-11-27
 
 - **Topbar refinement**: brighter liquid-glass gradient, cleaner highlights, tuned shadows/borders.

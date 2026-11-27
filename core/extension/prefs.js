@@ -103,6 +103,29 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             step: 1,
         }));
 
+        const animGroup = new Adw.PreferencesGroup({
+            title: 'Animations',
+            description: 'Choose how Golden Gate animates interface elements.',
+        });
+        page.add(animGroup);
+
+        const animRow = new Adw.ComboRow({
+            title: 'Animation profile',
+            subtitle: 'None, subtle, or dynamic (call-like bounce feel)',
+        });
+        const animModel = new Gtk.StringList();
+        for (const label of ['none', 'subtle', 'dynamic'])
+            animModel.append(label);
+        animRow.model = animModel;
+        const current = settings.get_string('animation-profile');
+        const idx = ['none', 'subtle', 'dynamic'].indexOf(current);
+        animRow.selected = idx >= 0 ? idx : 2;
+        animRow.connect('notify::selected', () => {
+            const values = ['none', 'subtle', 'dynamic'];
+            settings.set_string('animation-profile', values[animRow.selected] ?? 'dynamic');
+        });
+        animGroup.add(animRow);
+
         const infoGroup = new Adw.PreferencesGroup({
             title: 'About',
         });

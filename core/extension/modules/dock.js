@@ -56,6 +56,7 @@ export class GGDockModule {
         this._reposition();
         this._applyBlur();
         this._applyDynamicStyles();
+        this._animateIn();
 
         this._enabled = true;
         this._logger?.info('Dock module enabled');
@@ -159,6 +160,14 @@ export class GGDockModule {
         }
     }
 
+    _getString(key, fallback) {
+        try {
+            return this._settings()?.get_string(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
     _reposition() {
         if (!this._container)
             return;
@@ -223,17 +232,32 @@ export class GGDockModule {
         btn.set_pivot_point(0.5, 1.0);
         btn.connect('notify::hover', () => {
             const hover = btn.hover;
+            const profile = this._getString('animation-profile', 'dynamic');
+            if (profile === 'none') {
+                btn.scale_x = 1.0;
+                btn.scale_y = 1.0;
+                btn.translation_y = 0;
+                return;
+            }
+            const dynamic = profile === 'dynamic';
+            const scale = hover ? (dynamic ? 1.12 : 1.06) : 1.0;
+            const lift = hover ? (dynamic ? -3 : -1) : 0;
+            const duration = dynamic ? 140 : 110;
+            const mode = dynamic
+                ? Clutter.AnimationMode.EASE_OUT_BACK
+                : Clutter.AnimationMode.EASE_OUT_QUAD;
             try {
                 btn.ease({
-                    scale_x: hover ? 1.12 : 1.0,
-                    scale_y: hover ? 1.12 : 1.0,
-                    translation_y: hover ? -2 : 0,
-                    duration: 140,
-                    mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    scale_x: scale,
+                    scale_y: scale,
+                    translation_y: lift,
+                    duration,
+                    mode,
                 });
             } catch (_e) {
-                btn.scale_x = hover ? 1.12 : 1.0;
-                btn.scale_y = hover ? 1.12 : 1.0;
+                btn.scale_x = scale;
+                btn.scale_y = scale;
+                btn.translation_y = lift;
             }
         });
 
@@ -327,5 +351,29 @@ export class GGDockModule {
         try {
             this._box.set_style(null);
         } catch (_e) {}
+    }
+
+    _animateIn() {
+        if (!this._container)
+            return;
+        const profile = this._getString('animation-profile', 'dynamic');
+        if (profile === 'none')
+            return;
+        const dynamic = profile === 'dynamic';
+        try {
+            this._container.translation_y = dynamic ? 18 : 8;
+            this._container.opacity = 0;
+            this._container.ease({
+                translation_y: 0,
+                opacity: 255,
+                duration: dynamic ? 220 : 160,
+                mode: dynamic
+                    ? (Clutter.AnimationMode.EASE_OUT_BACK ?? Clutter.AnimationMode.EASE_OUT_QUAD)
+                    : Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
+        } catch (_e) {
+            this._container.translation_y = 0;
+            this._container.opacity = 255;
+        }
     }
 }
