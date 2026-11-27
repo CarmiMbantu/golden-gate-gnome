@@ -4,21 +4,31 @@
 
 ```text
 GNOME Shell
-  └── extension.js (entry point)
+  └── extension.js (point d'entrée)
         └── GGCore
+              ├── GGLogger (diagnostics)
+              ├── GGModuleRegistry (cycle de vie modules)
+              ├── Détection conflits (extensions connues)
+              ├── GSettings (preset actif, diagnostics, conflits)
               └── GGIndicator (PanelMenu.Button)
-                    └── PopupMenu (status/version/session)
+                    └── PopupMenu (statut/preset/conflits)
 ```
+
+## Design system
+
+- `design-system/tokens/*` — tokens source (JSON)
+- `design-system/glass/presets.json` — référence KDE + mapping GNOME
+- `core/extension/design/*.js` — tokens/presets runtime utilisés par l'extension
 
 ## Responsabilités
 
-- **extension.js**: pont minimal avec GNOME Shell. Pas de logique métier.
-- **core.js**: état et composants runtime du core.
-- **stylesheet.css**: apparence des éléments GG, classes préfixées `gg-`.
+- **extension.js** : pont minimal avec GNOME Shell.
+- **core.js** : état runtime, réglages, modules, diagnostics.
+- **lib/** : logger, registre de modules, détection de conflits.
+- **stylesheet.css** : styles GG scopés (`gg-*`).
 
-## Prochaines évolutions
+## Prochaines couches
 
-- `core/settings`: GSettings/schema.
-- `core/compatibility`: gestion des versions GNOME.
-- `core/diagnostics`: logs et état exportable.
-- `modules/*`: dock, launcher, control center, etc.
+- `modules/*` : dock, launcher, control center, etc.
+- UI de préférences GTK4/Libadwaita.
+- Installateur backup/restore/update complet.

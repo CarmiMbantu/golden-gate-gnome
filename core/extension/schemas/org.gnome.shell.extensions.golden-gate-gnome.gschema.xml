@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.golden-gate-gnome"
+          path="/org/gnome/shell/extensions/golden-gate-gnome/">
+
+    <key name="active-preset" type="s">
+      <default>'golden-gate-official'</default>
+      <summary>Active glass preset</summary>
+      <description>Identifier of the active Golden Gate glass preset.</description>
+    </key>
+
+    <key name="diagnostics-enabled" type="b">
+      <default>true</default>
+      <summary>Enable diagnostics</summary>
+      <description>Enable Golden Gate diagnostics logging.</description>
+    </key>
+
+    <key name="enabled-modules" type="as">
+      <default>[]</default>
+      <summary>Enabled modules</summary>
+      <description>List of enabled Golden Gate module identifiers.</description>
+    </key>
+
+    <key name="detected-conflicts" type="as">
+      <default>[]</default>
+      <summary>Detected conflicting extensions</summary>
+      <description>Last detected conflicting GNOME extensions.</description>
+    </key>
+
+  </schema>
+</schemalist>

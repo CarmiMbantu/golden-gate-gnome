@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "name": "Golden Gate GNOME Colors",
+    "version": "0.1.0",
+    "source": "Inspired by macos-golden-gate-liquid-kde GLASS_PRESETS.md (Golden Gate Official)"
+  },
+  "accent": {
+    "gold": "#F5B041",
+    "goldSoft": "#F5D27A",
+    "goldDeep": "#C98A1F",
+    "amber": "#FFB84D"
+  },
+  "light": {
+    "surface": "rgba(246, 242, 234, 0.72)",
+    "surfaceStrong": "rgba(252, 249, 244, 0.84)",
+    "surfaceSubtle": "rgba(255, 255, 255, 0.42)",
+    "text": "#1F1A14",
+    "textMuted": "rgba(31, 26, 20, 0.72)",
+    "border": "rgba(255, 255, 255, 0.55)",
+    "borderSubtle": "rgba(74, 58, 34, 0.12)",
+    "shadow": "rgba(24, 18, 10, 0.22)"
+  },
+  "dark": {
+    "surface": "rgba(28, 24, 20, 0.62)",
+    "surfaceStrong": "rgba(38, 33, 28, 0.78)",
+    "surfaceSubtle": "rgba(255, 255, 255, 0.08)",
+    "text": "#F7F3EA",
+    "textMuted": "rgba(247, 243, 234, 0.72)",
+    "border": "rgba(255, 255, 255, 0.18)",
+    "borderSubtle": "rgba(255, 255, 255, 0.08)",
+    "shadow": "rgba(0, 0, 0, 0.35)"
+  },
+  "status": {
+    "success": "#7ED957",
+    "warning": "#FFB84D",
+    "danger": "#FF6B6B",
+    "info": "#6EC6FF"
+  }
+}

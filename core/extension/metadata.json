@@ -4,6 +4,7 @@
   "description": "Golden Gate GNOME core foundation. Provides the shared lifecycle, top bar indicator, and base for Golden Gate modules.",
   "shell-version": ["48"],
   "url": "https://github.com/lestercorderomurillo/golden-gate-gnome",
-  "version": 2,
-  "version-name": "0.2.0"
+  "settings-schema": "org.gnome.shell.extensions.golden-gate-gnome",
+  "version": 3,
+  "version-name": "0.3.0"
 }

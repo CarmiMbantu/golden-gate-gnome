@@ -1,5 +1,5 @@
-/* Golden Gate GNOME - GG Core stylesheet
- * Keep styles scoped to gg-* classes to avoid affecting unrelated Shell UI.
+/* Golden Gate GNOME - Design System v0.1 (Golden Gate Official, GNOME-mapped)
+ * Scope all styles to gg-* classes to avoid leaking into GNOME Shell.
  */
 
 .gg-indicator {
@@ -8,6 +8,7 @@
 
 .gg-indicator-box {
   spacing: 4px;
+  padding: 0 4px;
 }
 
 .gg-indicator-icon {
@@ -19,18 +20,50 @@
   color: #f7f3ea;
   font-size: 0.92em;
   font-weight: 700;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.gg-indicator:hover .gg-indicator-icon {
+  color: #ffd27a;
+}
+
+/* Popup menu glass approximation */
+.gg-menu .popup-menu-content {
+  background-color: rgba(28, 26, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 18px;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.38);
+  padding: 8px;
+}
+
+.gg-menu .popup-menu-item {
+  border-radius: 10px;
+  padding: 6px 10px;
+  color: #f7f3ea;
+}
+
+.gg-menu .popup-menu-item:hover,
+.gg-menu .popup-menu-item:focus,
+.gg-menu .popup-menu-item:selected {
+  background-color: rgba(245, 176, 65, 0.18);
+  color: #fff8ec;
 }
 
 .gg-menu-header {
   font-weight: 700;
   color: #f5d27a;
+  font-size: 1em;
 }
 
 .gg-menu-status {
-  color: #d7f5d0;
+  color: #cfe8c8;
 }
 
 .gg-menu-hint {
   font-size: 0.9em;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(247, 243, 234, 0.62);
+}
+
+.gg-menu-separator .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.12);
 }

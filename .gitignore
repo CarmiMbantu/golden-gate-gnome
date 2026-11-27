@@ -16,5 +16,9 @@ Thumbs.db
 __pycache__/
 *.pyc
 
+# Compiled GSettings schemas (generated)
+/core/extension/schemas/gschemas.compiled
+
 # Local backups created by installer
 /.backups/
+

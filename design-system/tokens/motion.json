@@ -1,0 +1,14 @@
+{
+  "meta": { "name": "Golden Gate GNOME Motion", "version": "0.1.0" },
+  "duration": {
+    "fast": 120,
+    "normal": 220,
+    "slow": 320,
+    "emphasis": 480
+  },
+  "easing": {
+    "standard": "ease-out",
+    "decelerate": "cubic-bezier(0.0, 0.0, 0.2, 1)",
+    "accelerate": "cubic-bezier(0.4, 0.0, 1, 1)"
+  }
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-11-27
+
+- **Design System v0.1**: Golden Gate Official tokens (colors, radii, motion, shadows), glass preset mapped from KDE GLASS_PRESETS.md, GNOME CSS approximation.
+- **Core robuste**: GSettings schema, diagnostics logger, module registry, conflict detection for known GNOME extensions.
+- Top bar menu now shows active preset, module count, and conflict status.
+- Installer compiles GSettings schemas when available.
+
 ## 0.2.0 - 2026-11-27
 
 - Initial GG Core foundation scaffold.
@@ -8,3 +15,4 @@
 - User-space install/uninstall scripts.
 - Bilingual documentation starter (FR/EN).
 - Smoke test script for static checks.
+

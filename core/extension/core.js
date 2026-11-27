@@ -1,69 +1,153 @@
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-const VERSION = '0.2.0';
+import {DEFAULT_GLASS_PRESET, GG_GLASS_PRESETS} from './design/presets.js';
+import {GGLogger} from './lib/logger.js';
+import {GGModuleRegistry} from './lib/moduleRegistry.js';
+import {detectConflicts, formatConflicts} from './lib/conflicts.js';
+
+const VERSION = '0.3.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
- * GGCore owns the shared runtime state for the Golden Gate GNOME foundation.
- * It is intentionally small: it proves the extension lifecycle, creates the
- * top bar indicator, and provides a clean place to attach future modules.
+ * GGCore owns the shared runtime state for Golden Gate GNOME.
+ * Sprint 2 adds: settings, diagnostics logger, module registry, conflict detection.
  */
 export class GGCore {
     constructor(extension) {
         this._extension = extension;
         this._indicator = null;
-        this._settingsChangedId = null;
-        this._statusLabel = null;
-        this._sessionLabel = null;
+        this._settings = null;
+        this._settingsChangedIds = [];
+        this._logger = new GGLogger({enabled: true});
+        this._registry = new GGModuleRegistry(this._logger);
+        this._conflicts = [];
     }
 
     enable() {
         if (this._indicator)
             return;
 
-        this._indicator = new GGIndicator(this._extension);
-        Main.panel.addToStatusArea(this._extension.uuid, this._indicator);
+        this._loadSettings();
+        this._conflicts = detectConflicts();
+        this._persistConflicts();
+        this._logger.info(`enabled (preset=${this._getActivePreset()}, conflicts=${this._conflicts.length})`);
 
-        this._log('enabled');
+        this._indicator = new GGIndicator(this);
+        Main.panel.addToStatusArea(this._extension.uuid, this._indicator);
     }
 
     disable() {
-        if (this._settingsChangedId) {
-            // Reserved for future GSettings wiring.
-            this._settingsChangedId = null;
-        }
+        this._disconnectSettings();
 
         if (this._indicator) {
             this._indicator.destroy();
             this._indicator = null;
         }
 
-        this._statusLabel = null;
-        this._sessionLabel = null;
-        this._log('disabled');
+        this._registry.disableAll();
+        this._logger.info('disabled');
+        this._settings = null;
+        this._conflicts = [];
     }
 
-    _log(message) {
-        console.log(`[${EXTENSION_NAME}] ${message}`);
+    get version() {
+        return VERSION;
+    }
+
+    get extensionName() {
+        return EXTENSION_NAME;
+    }
+
+    get logger() {
+        return this._logger;
+    }
+
+    get registry() {
+        return this._registry;
+    }
+
+    get conflicts() {
+        return this._conflicts;
+    }
+
+    get activePreset() {
+        return this._getActivePreset();
+    }
+
+    get activePresetLabel() {
+        const preset = GG_GLASS_PRESETS[this._getActivePreset()];
+        return preset?.label ?? this._getActivePreset();
+    }
+
+    refreshConflicts() {
+        this._conflicts = detectConflicts();
+        this._persistConflicts();
+        return this._conflicts;
+    }
+
+    _loadSettings() {
+        try {
+            this._settings = this._extension.getSettings();
+        } catch (error) {
+            this._logger.warn(`GSettings unavailable: ${error}`);
+            this._settings = null;
+            return;
+        }
+
+        this._logger.setEnabled(this._settings.get_boolean('diagnostics-enabled'));
+        const presetId = this._settingsChangedIds;
+        presetId.push(this._settings.connect('changed::diagnostics-enabled', () => {
+            this._logger.setEnabled(this._settings.get_boolean('diagnostics-enabled'));
+            this._logger.info('diagnostics setting changed');
+        }));
+    }
+
+    _disconnectSettings() {
+        if (this._settings) {
+            for (const id of this._settingsChangedIds)
+                this._settings.disconnect(id);
+        }
+        this._settingsChangedIds = [];
+    }
+
+    _getActivePreset() {
+        if (!this._settings)
+            return DEFAULT_GLASS_PRESET;
+        try {
+            return this._settings.get_string('active-preset') || DEFAULT_GLASS_PRESET;
+        } catch (_error) {
+            return DEFAULT_GLASS_PRESET;
+        }
+    }
+
+    _persistConflicts() {
+        if (!this._settings)
+            return;
+        try {
+            this._settings.set_strv('detected-conflicts', this._conflicts.map(c => c.uuid));
+        } catch (error) {
+            this._logger.warn(`Could not persist conflicts: ${error}`);
+        }
     }
 }
 
 const GGIndicator = GObject.registerClass(
 class GGIndicator extends PanelMenu.Button {
-    _init(extension) {
-        super._init(0.0, EXTENSION_NAME, false);
-        this._extension = extension;
+    _init(core) {
+        super._init(0.0, core.extensionName, false);
+        this._core = core;
         this._signals = [];
 
         this.add_style_class_name('gg-indicator');
+        if (this.menu?.actor)
+            this.menu.actor.add_style_class_name('gg-menu');
 
         const box = new St.BoxLayout({
             style_class: 'panel-status-menu-box gg-indicator-box',
@@ -88,64 +172,74 @@ class GGIndicator extends PanelMenu.Button {
     }
 
     _buildMenu() {
-        const header = new PopupMenu.PopupMenuItem(EXTENSION_NAME, {
+        const header = new PopupMenu.PopupMenuItem(this._core.extensionName, {
             reactive: false,
             can_focus: false,
         });
         header.label.add_style_class_name('gg-menu-header');
         this.menu.addMenuItem(header);
 
-        const versionItem = new PopupMenu.PopupMenuItem(`Version: ${VERSION}`, {
-            reactive: false,
-            can_focus: false,
-        });
-        this.menu.addMenuItem(versionItem);
-
-        const statusItem = new PopupMenu.PopupMenuItem('Status: active', {
-            reactive: false,
-            can_focus: false,
-        });
-        statusItem.label.add_style_class_name('gg-menu-status');
-        this.menu.addMenuItem(statusItem);
+        this._addInfoItem(`Version: ${this._core.version}`);
+        this._addInfoItem(`Preset: ${this._core.activePresetLabel}`, 'gg-menu-hint');
+        this._addInfoItem('Status: active', 'gg-menu-status');
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const sessionType = GLib.getenv('XDG_SESSION_TYPE') ?? 'unknown';
         const shellVersion = Main?.config?.PACKAGE_VERSION ?? 'unknown';
-        this.menu.addMenuItem(new PopupMenu.PopupMenuItem(`GNOME Shell: ${shellVersion}`, {
-            reactive: false,
-            can_focus: false,
-        }));
-        this.menu.addMenuItem(new PopupMenu.PopupMenuItem(`Session: ${sessionType}`, {
-            reactive: false,
-            can_focus: false,
-        }));
+        const sessionType = GLib.getenv('XDG_SESSION_TYPE') ?? 'unknown';
+        this._addInfoItem(`GNOME Shell: ${shellVersion}`);
+        this._addInfoItem(`Session: ${sessionType}`);
+        this._addInfoItem(`Modules: ${this._core.registry.size} registered`);
+
+        const conflicts = this._core.conflicts;
+        const conflictText = conflicts.length > 0
+            ? `Conflicts: ${conflicts.length} detected`
+            : 'Conflicts: none detected';
+        this._addInfoItem(conflictText, conflicts.length > 0 ? 'gg-menu-hint' : 'gg-menu-status');
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
+        const refreshItem = new PopupMenu.PopupMenuItem('Refresh conflict check');
+        const refreshId = refreshItem.connect('activate', () => {
+            const found = this._core.refreshConflicts();
+            this._showNotification(
+                this._core.extensionName,
+                found.length > 0 ? formatConflicts(found) : 'No known conflicts detected.'
+            );
+            this._core.logger.info(`conflict refresh: ${found.length} found`);
+        });
+        this._signals.push({obj: refreshItem, id: refreshId});
+        this.menu.addMenuItem(refreshItem);
 
         const aboutItem = new PopupMenu.PopupMenuItem('About Golden Gate GNOME');
         const aboutId = aboutItem.connect('activate', () => {
             this._showNotification(
-                EXTENSION_NAME,
-                `GG Core ${VERSION} is running on GNOME Shell ${shellVersion}.`
+                this._core.extensionName,
+                `GG Core ${this._core.version} is running on GNOME Shell ${shellVersion}.`
             );
         });
         this._signals.push({obj: aboutItem, id: aboutId});
         this.menu.addMenuItem(aboutItem);
 
-        const disableHint = new PopupMenu.PopupMenuItem('Disable from Extensions app', {
+        this._addInfoItem('Disable from Extensions app', 'gg-menu-hint');
+    }
+
+    _addInfoItem(text, styleClass) {
+        const item = new PopupMenu.PopupMenuItem(text, {
             reactive: false,
             can_focus: false,
         });
-        disableHint.label.add_style_class_name('gg-menu-hint');
-        this.menu.addMenuItem(disableHint);
+        if (styleClass)
+            item.label.add_style_class_name(styleClass);
+        this.menu.addMenuItem(item);
+        return item;
     }
 
     _showNotification(title, body) {
         try {
             Main.notify(title, body);
         } catch (error) {
-            console.warn(`[${EXTENSION_NAME}] notification failed: ${error}`);
+            this._core.logger.warn(`notification failed: ${error}`);
         }
     }
 
@@ -153,7 +247,6 @@ class GGIndicator extends PanelMenu.Button {
         for (const signal of this._signals)
             signal.obj.disconnect(signal.id);
         this._signals = [];
-
         super.destroy();
     }
 });

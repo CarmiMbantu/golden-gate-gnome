@@ -18,6 +18,7 @@ die() { printf '[gg-install] ERROR: %s\n' "$*" >&2; exit 1; }
 command -v gnome-shell >/dev/null 2>&1 || die "gnome-shell not found. Install GNOME Shell first."
 command -v gnome-extensions >/dev/null 2>&1 || die "gnome-extensions not found. Install gnome-shell-extensions tools."
 command -v python3 >/dev/null 2>&1 || die "python3 is required for JSON validation."
+command -v glib-compile-schemas >/dev/null 2>&1 || warn "glib-compile-schemas not found; GSettings schema may not be compiled."
 
 [ -d "$SRC_DIR" ] || die "Source extension directory not found: $SRC_DIR"
 [ -f "$SRC_DIR/metadata.json" ] || die "metadata.json missing in $SRC_DIR"
@@ -26,6 +27,11 @@ SHELL_VERSION="$(gnome-shell --version | awk '{print $3}' | cut -d. -f1)"
 log "Detected GNOME Shell major version: ${SHELL_VERSION:-unknown}"
 
 python3 -m json.tool "$SRC_DIR/metadata.json" >/dev/null || die "metadata.json is invalid JSON"
+
+if command -v glib-compile-schemas >/dev/null 2>&1 && [ -d "$SRC_DIR/schemas" ]; then
+  log "Compiling GSettings schemas..."
+  glib-compile-schemas "$SRC_DIR/schemas" || die "Failed to compile GSettings schemas"
+fi
 
 if [ -d "$DEST_DIR" ]; then
   mkdir -p "$BACKUP_ROOT"

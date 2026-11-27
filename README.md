@@ -6,15 +6,17 @@ This repository does **not** copy KDE Plasma code or Apple proprietary assets. I
 
 ## Status
 
-**Current milestone: GG Core 0.2.0 (Foundation)**
+**Current milestone: GG Core 0.3.0 (Foundation + Design System v0.1)**
 
 - [x] GNOME Shell extension scaffold (GNOME 48)
 - [x] `GGCore` lifecycle (`enable/disable`) with cleanup
 - [x] Top bar indicator + status menu
 - [x] User-space installer / uninstaller
 - [x] Bilingual docs starter (FR/EN)
-- [ ] GSettings/preferences
-- [ ] Design system tokens
+- [x] GSettings/schema (active preset, diagnostics, modules, conflicts)
+- [x] Design system tokens + Golden Gate Official glass preset (GNOME-mapped)
+- [x] Module registry, diagnostics logger, conflict detection
+- [ ] Full module enable/disable UI
 - [ ] Dock, Launcher, Control Center, Notifications modules
 - [ ] Full backup/restore/update installer
 
