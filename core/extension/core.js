@@ -11,8 +11,9 @@ import {DEFAULT_GLASS_PRESET, GG_GLASS_PRESETS} from './design/presets.js';
 import {GGLogger} from './lib/logger.js';
 import {GGModuleRegistry} from './lib/moduleRegistry.js';
 import {detectConflicts, formatConflicts} from './lib/conflicts.js';
+import {GGTopbarModule} from './modules/topbar.js';
 
-const VERSION = '0.3.0';
+const VERSION = '0.4.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
@@ -37,7 +38,9 @@ export class GGCore {
         this._loadSettings();
         this._conflicts = detectConflicts();
         this._persistConflicts();
-        this._logger.info(`enabled (preset=${this._getActivePreset()}, conflicts=${this._conflicts.length})`);
+        this._registerModules();
+        this._registry.enableAll();
+        this._logger.info(`enabled (preset=${this._getActivePreset()}, conflicts=${this._conflicts.length}, modules=${this._registry.size})`);
 
         this._indicator = new GGIndicator(this);
         Main.panel.addToStatusArea(this._extension.uuid, this._indicator);
@@ -90,6 +93,12 @@ export class GGCore {
         this._conflicts = detectConflicts();
         this._persistConflicts();
         return this._conflicts;
+    }
+
+    _registerModules() {
+        if (this._registry.size > 0)
+            return;
+        this._registry.register(new GGTopbarModule(this._logger));
     }
 
     _loadSettings() {

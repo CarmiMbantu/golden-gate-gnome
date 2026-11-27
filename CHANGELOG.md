@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-11-27
+
+- **GG Topbar MVP**: new module (`modules/topbar.js`) registered through module registry.
+- Adds `gg-topbar` class to `Main.panel` on enable and removes it on disable.
+- Golden Gate glass styling for panel/buttons/hover states (scoped CSS).
+
 ## 0.3.0 - 2026-11-27
 
 - **Design System v0.1**: Golden Gate Official tokens (colors, radii, motion, shadows), glass preset mapped from KDE GLASS_PRESETS.md, GNOME CSS approximation.
