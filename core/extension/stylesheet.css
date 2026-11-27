@@ -71,11 +71,11 @@
 /* GG Topbar - fidelity pass (scoped to .gg-topbar) */
 #panel.gg-topbar {
   background-gradient-direction: vertical;
-  background-gradient-start: rgba(78, 68, 56, 0.36);
-  background-gradient-end: rgba(30, 26, 22, 0.24);
-  border-bottom: 1px solid rgba(245, 176, 65, 0.12);
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  background-gradient-start: rgba(92, 80, 66, 0.38);
+  background-gradient-end: rgba(34, 29, 25, 0.26);
+  border-bottom: 1px solid rgba(245, 176, 65, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
   color: #faf6ef;
   font-weight: 500;
   height: 34px;

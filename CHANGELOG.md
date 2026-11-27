@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.0 - 2026-11-27
+
+- **Topbar refinement**: brighter liquid-glass gradient, cleaner highlights, tuned shadows/borders.
+- **Settings expanded**: added topbar brightness, dock brightness, and dock icon size; all applied live.
+- Dock icon size setting triggers rebuild for immediate feedback.
+
 ## 0.6.2 - 2026-11-27
 
 - Dock: remove visible item boxes/backgrounds around icons; keep hover subtle and running dot indicator.

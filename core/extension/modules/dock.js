@@ -112,7 +112,7 @@ export class GGDockModule {
         const settings = this._settings();
         if (!settings)
             return;
-        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius']) {
+        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius', 'dock-brightness']) {
             try {
                 const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
                 this._settingsIds.push(id);
@@ -120,6 +120,10 @@ export class GGDockModule {
                 // key may not exist in older schema
             }
         }
+        try {
+            const id = settings.connect('changed::dock-icon-size', () => this._rebuild());
+            this._settingsIds.push(id);
+        } catch (_e) {}
     }
 
     _disconnectSettings() {
@@ -199,7 +203,8 @@ export class GGDockModule {
             track_hover: true,
         });
 
-        const icon = app.create_icon_texture(42);
+        const iconSize = Math.max(28, Math.min(64, this._getInt('dock-icon-size', 42)));
+        const icon = app.create_icon_texture(iconSize);
         icon.style_class = 'gg-dock-icon';
 
         const dot = new St.Widget({
@@ -268,14 +273,16 @@ export class GGDockModule {
             return;
         try {
             const sigma = this._getInt('dock-blur-sigma', 24);
+            const brightness = this._getDouble('dock-brightness', 0.80);
             let effect = target.get_effect('gg-dock-blur');
             if (!effect) {
                 effect = new Shell.BlurEffect({
-                    brightness: 0.80,
+                    brightness,
                     mode: Shell.BlurMode?.BACKGROUND ?? 0,
                 });
                 target.add_effect_with_name('gg-dock-blur', effect);
             }
+            effect.brightness = brightness;
             if ('sigma' in effect)
                 effect.sigma = sigma;
             if ('radius' in effect)

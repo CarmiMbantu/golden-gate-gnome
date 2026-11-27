@@ -54,7 +54,7 @@ export class GGTopbarModule {
         const settings = this._settings();
         if (!settings)
             return;
-        for (const key of ['topbar-blur-sigma', 'topbar-opacity', 'topbar-button-radius']) {
+        for (const key of ['topbar-blur-sigma', 'topbar-opacity', 'topbar-button-radius', 'topbar-brightness']) {
             const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
             this._settingsIds.push(id);
         }
@@ -96,14 +96,16 @@ export class GGTopbarModule {
     _applyBlur(panel) {
         try {
             const sigma = this._getInt('topbar-blur-sigma', 30);
+            const brightness = this._getDouble('topbar-brightness', 0.82);
             let effect = panel.get_effect('gg-topbar-blur');
             if (!effect) {
                 effect = new Shell.BlurEffect({
-                    brightness: 0.82,
+                    brightness,
                     mode: Shell.BlurMode?.BACKGROUND ?? 0,
                 });
                 panel.add_effect_with_name('gg-topbar-blur', effect);
             }
+            effect.brightness = brightness;
             if ('sigma' in effect)
                 effect.sigma = sigma;
             if ('radius' in effect)
@@ -128,12 +130,12 @@ export class GGTopbarModule {
 
     _applyDynamicStyles(panel) {
         const opacity = Math.max(0, Math.min(1, this._getDouble('topbar-opacity', 0.30)));
-        const startOpacity = Math.max(0, Math.min(1, opacity + 0.06));
-        const endOpacity = Math.max(0, Math.min(1, opacity - 0.06));
+        const startOpacity = Math.max(0, Math.min(1, opacity + 0.08));
+        const endOpacity = Math.max(0, Math.min(1, opacity - 0.04));
         panel.set_style(
             `background-gradient-direction: vertical; ` +
-            `background-gradient-start: rgba(78,68,56,${startOpacity.toFixed(2)}); ` +
-            `background-gradient-end: rgba(30,26,22,${endOpacity.toFixed(2)});`
+            `background-gradient-start: rgba(92,80,66,${startOpacity.toFixed(2)}); ` +
+            `background-gradient-end: rgba(34,29,25,${endOpacity.toFixed(2)});`
         );
 
         const radius = Math.max(0, Math.min(20, this._getInt('topbar-button-radius', 10)));

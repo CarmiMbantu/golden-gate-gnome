@@ -48,6 +48,13 @@
       <description>Border radius for top bar buttons.</description>
     </key>
 
+    <key name="topbar-brightness" type="d">
+      <default>0.82</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Topbar blur brightness</summary>
+      <description>Brightness of the topbar blur effect.</description>
+    </key>
+
     <key name="dock-blur-sigma" type="i">
       <default>24</default>
       <range min="0" max="60"/>
@@ -67,6 +74,20 @@
       <range min="0" max="40"/>
       <summary>Dock corner radius</summary>
       <description>Corner radius for the Golden Gate dock.</description>
+    </key>
+
+    <key name="dock-brightness" type="d">
+      <default>0.80</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Dock blur brightness</summary>
+      <description>Brightness of the dock blur effect.</description>
+    </key>
+
+    <key name="dock-icon-size" type="i">
+      <default>42</default>
+      <range min="28" max="64"/>
+      <summary>Dock icon size</summary>
+      <description>Icon size for dock application icons.</description>
     </key>
 
   </schema>

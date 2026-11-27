@@ -46,6 +46,13 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             subtitle: 'Topbar background translucency (0.00 - 1.00)',
         }));
 
+        topbarGroup.add(this._createOpacityRow({
+            settings,
+            key: 'topbar-brightness',
+            title: 'Blur brightness',
+            subtitle: 'Brightness of the blur effect (0.00 - 1.00)',
+        }));
+
         const dockGroup = new Adw.PreferencesGroup({
             title: 'Dock',
             description: 'Adjust Golden Gate dock appearance.',
@@ -77,6 +84,23 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             key: 'dock-opacity',
             title: 'Background opacity',
             subtitle: 'Dock background translucency (0.00 - 1.00)',
+        }));
+
+        dockGroup.add(this._createOpacityRow({
+            settings,
+            key: 'dock-brightness',
+            title: 'Blur brightness',
+            subtitle: 'Brightness of the dock blur effect (0.00 - 1.00)',
+        }));
+
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-icon-size',
+            title: 'Icon size',
+            subtitle: 'Dock application icon size (28 - 64)',
+            min: 28,
+            max: 64,
+            step: 1,
         }));
 
         const infoGroup = new Adw.PreferencesGroup({
