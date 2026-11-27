@@ -77,6 +77,18 @@ export class GGModuleRegistry {
         }));
     }
 
+    isEnabled(id) {
+        return this._enabled.has(id);
+    }
+
+    get modules() {
+        return [...this._modules.values()];
+    }
+
+    get enabledCount() {
+        return this._enabled.size;
+    }
+
     get size() {
         return this._modules.size;
     }

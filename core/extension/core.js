@@ -14,7 +14,7 @@ import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
 import {GGDockModule} from './modules/dock.js';
 
-const VERSION = '0.7.1';
+const VERSION = '0.8.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
@@ -40,8 +40,8 @@ export class GGCore {
         this._conflicts = detectConflicts();
         this._persistConflicts();
         this._registerModules();
-        this._registry.enableAll();
-        this._logger.info(`enabled (preset=${this._getActivePreset()}, conflicts=${this._conflicts.length}, modules=${this._registry.size})`);
+        this._syncModules();
+        this._logger.info(`enabled (preset=${this._getActivePreset()}, conflicts=${this._conflicts.length}, modules=${this._registry.enabledCount}/${this._registry.size})`);
 
         this._indicator = new GGIndicator(this);
         Main.panel.addToStatusArea(this._extension.uuid, this._indicator);
@@ -122,6 +122,10 @@ export class GGCore {
             this._logger.setEnabled(this._settings.get_boolean('diagnostics-enabled'));
             this._logger.info('diagnostics setting changed');
         }));
+        presetId.push(this._settings.connect('changed::enabled-modules', () => {
+            this._syncModules();
+            this._logger.info('enabled-modules setting changed');
+        }));
     }
 
     _disconnectSettings() {
@@ -149,6 +153,29 @@ export class GGCore {
             this._settings.set_strv('detected-conflicts', this._conflicts.map(c => c.uuid));
         } catch (error) {
             this._logger.warn(`Could not persist conflicts: ${error}`);
+        }
+    }
+
+    _getEnabledModuleIds() {
+        if (!this._settings)
+            return null;
+        try {
+            const ids = this._settings.get_strv('enabled-modules');
+            return ids.length > 0 ? ids : null;
+        } catch (_e) {
+            return null;
+        }
+    }
+
+    _syncModules() {
+        const enabledIds = this._getEnabledModuleIds();
+        for (const mod of this._registry.modules) {
+            const shouldEnable = enabledIds === null || enabledIds.includes(mod.id);
+            const isEnabled = this._registry.isEnabled(mod.id);
+            if (shouldEnable && !isEnabled)
+                this._registry.enable(mod.id);
+            else if (!shouldEnable && isEnabled)
+                this._registry.disable(mod.id);
         }
     }
 }

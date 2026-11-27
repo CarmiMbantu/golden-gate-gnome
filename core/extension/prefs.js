@@ -103,6 +103,19 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             step: 1,
         }));
 
+        const modulesGroup = new Adw.PreferencesGroup({
+            title: 'Modules',
+            description: 'Enable or disable Golden Gate modules.',
+        });
+        page.add(modulesGroup);
+
+        for (const mod of [
+            {id: 'topbar', title: 'Topbar', subtitle: 'Golden Gate top bar styling and blur'},
+            {id: 'dock', title: 'Dock', subtitle: 'Golden Gate dock with favorites and running apps'},
+        ]) {
+            modulesGroup.add(this._createModuleSwitch(settings, mod));
+        }
+
         const animGroup = new Adw.PreferencesGroup({
             title: 'Animations',
             description: 'Choose how Golden Gate animates interface elements.',
@@ -180,6 +193,30 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
         });
         row.add_suffix(spin);
         row.activatable_widget = spin;
+        return row;
+    }
+
+    _createModuleSwitch(settings, mod) {
+        const row = new Adw.ActionRow({title: mod.title, subtitle: mod.subtitle});
+        const sw = new Gtk.Switch({valign: Gtk.Align.CENTER});
+        const enabledIds = settings.get_strv('enabled-modules');
+        const allKnown = ['topbar', 'dock'];
+        const isEnabled = enabledIds.length === 0 || enabledIds.includes(mod.id);
+        sw.active = isEnabled;
+        sw.connect('notify::active', () => {
+            let current = settings.get_strv('enabled-modules');
+            if (current.length === 0)
+                current = [...allKnown];
+            const set = new Set(current);
+            if (sw.active)
+                set.add(mod.id);
+            else
+                set.delete(mod.id);
+            const next = allKnown.filter(id => set.has(id));
+            settings.set_strv('enabled-modules', next.length === allKnown.length ? [] : next);
+        });
+        row.add_suffix(sw);
+        row.activatable_widget = sw;
         return row;
     }
 }

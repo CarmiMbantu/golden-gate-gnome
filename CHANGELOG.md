@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.0 - 2026-11-27
+
+- **Module toggles**: preferences now allow enabling/disabling Topbar and Dock modules; core syncs `enabled-modules` live.
+- Module registry/core: added `isEnabled`, `enabledCount`, `modules` helpers and selective module sync.
+
 ## 0.7.1 - 2026-11-27
 
 - **Animations setting**: added `animation-profile` (none/subtle/dynamic) in preferences.
