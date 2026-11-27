@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0 - 2026-11-27
+
+- **Launch animation**: clicking a dock app now bounces/wobbles its icon before activating the app/window (`dock-launch-animation`, follows the animation profile).
+- **Indicator style**: dot / line / none (`dock-indicator-style`).
+- **Dodge**: hide the dock when the focused window is maximized/fullscreen (`dock-dodge`).
+- **Autohide speed**: configurable hide/show easing speed (`dock-autohide-speed`).
+- Timers are tracked and cleaned up in `disable()`.
+
 ## 0.10.0 - 2026-11-27
 
 - **Preferences reorganized** into dedicated pages/sections: Topbar, Dock (Layout / Appearance / Behavior), Modules, Animations, About.

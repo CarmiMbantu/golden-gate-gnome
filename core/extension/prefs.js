@@ -47,13 +47,26 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
         appearanceGroup.add(this._double({settings, key: 'dock-brightness', title: 'Blur brightness',
             subtitle: 'Blur brightness (0.00 - 1.00)', min: 0, max: 1}));
         appearanceGroup.add(this._switch({settings, key: 'dock-running-indicator',
-            title: 'Running indicator', subtitle: 'Show a dot under running apps'}));
+            title: 'Running indicator', subtitle: 'Show an indicator under running apps'}));
+        appearanceGroup.add(this._combo({
+            settings,
+            key: 'dock-indicator-style',
+            title: 'Indicator style',
+            subtitle: 'Shape of the running indicator',
+            values: ['dot', 'line', 'none'],
+        }));
 
         const behaviorGroup = this._group(dockPage, 'Behavior', 'Dock interaction and integration.');
         behaviorGroup.add(this._double({settings, key: 'dock-magnification', title: 'Magnification',
             subtitle: 'Hover scale (1.00 - 2.50)', min: 1, max: 2.5}));
+        behaviorGroup.add(this._switch({settings, key: 'dock-launch-animation',
+            title: 'Launch animation', subtitle: 'Bounce/wobble icon before the window appears'}));
         behaviorGroup.add(this._switch({settings, key: 'dock-autohide',
             title: 'Autohide', subtitle: 'Hide the dock until the pointer nears its edge'}));
+        behaviorGroup.add(this._double({settings, key: 'dock-autohide-speed', title: 'Autohide speed',
+            subtitle: 'Relative speed (0.10 - 2.00)', min: 0.1, max: 2}));
+        behaviorGroup.add(this._switch({settings, key: 'dock-dodge',
+            title: 'Dodge', subtitle: 'Hide dock behind maximized windows'}));
         behaviorGroup.add(this._switch({settings, key: 'hide-native-dash',
             title: 'Hide native GNOME dash', subtitle: 'Hide the built-in dash while GG Dock is active'}));
 

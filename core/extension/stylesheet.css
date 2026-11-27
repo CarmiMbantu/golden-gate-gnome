@@ -192,3 +192,14 @@
   box-shadow: 0 0 4px rgba(245, 176, 65, 0.35);
 }
 
+.gg-dock-dot-line {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.gg-dock-dot-line.gg-dock-dot-running {
+  width: 14px;
+  height: 3px;
+}
+

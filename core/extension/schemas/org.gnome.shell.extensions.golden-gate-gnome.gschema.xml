@@ -124,6 +124,31 @@
       <description>Show running indicator dots under dock apps.</description>
     </key>
 
+    <key name="dock-indicator-style" type="s">
+      <default>'dot'</default>
+      <summary>Dock indicator style</summary>
+      <description>Running indicator style: dot, line, or none.</description>
+    </key>
+
+    <key name="dock-launch-animation" type="b">
+      <default>true</default>
+      <summary>Dock launch animation</summary>
+      <description>Animate the app icon when launching before the window appears.</description>
+    </key>
+
+    <key name="dock-dodge" type="b">
+      <default>false</default>
+      <summary>Dock dodge</summary>
+      <description>Hide the dock when a maximized window covers its screen edge.</description>
+    </key>
+
+    <key name="dock-autohide-speed" type="d">
+      <default>0.50</default>
+      <range min="0.10" max="2.00"/>
+      <summary>Dock autohide speed</summary>
+      <description>Relative speed of the autohide animation.</description>
+    </key>
+
     <key name="dock-autohide" type="b">
       <default>false</default>
       <summary>Dock autohide</summary>

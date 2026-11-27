@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -20,6 +21,9 @@ export class GGDockModule {
         this._nativeDashTargets = [];
         this._dockRect = null;
         this._autohideHidden = false;
+        this._dodgeHidden = false;
+        this._timers = [];
+        this._hideTimerId = null;
         this._appSystem = Shell.AppSystem.get_default();
         this._appFavorites = AppFavorites.getAppFavorites();
         this._tracker = Shell.WindowTracker.get_default();
@@ -63,6 +67,7 @@ export class GGDockModule {
         this._enabled = true;
         this._syncNativeDash();
         this._connectAutohide();
+        this._syncDodge();
         this._logger?.info('Dock module enabled');
     }
 
@@ -72,6 +77,7 @@ export class GGDockModule {
 
         this._disconnectSignals();
         this._disconnectSettings();
+        this._clearTimers();
         this._removeBlur();
         this._restoreNativeDash();
         if (this._box)
@@ -91,8 +97,8 @@ export class GGDockModule {
         this._connect(this._appSystem, 'installed-changed', () => this._rebuild());
         this._connect(this._appSystem, 'app-state-changed', () => this._rebuild());
         this._connect(this._tracker, 'tracked-windows-changed', () => this._rebuild());
-        this._connect(global.window_manager, 'switch-workspace', () => this._rebuild());
-        this._connect(global.display, 'notify::focus-window', () => this._rebuild());
+        this._connect(global.window_manager, 'switch-workspace', () => { this._rebuild(); this._syncDodge(); });
+        this._connect(global.display, 'notify::focus-window', () => { this._rebuild(); this._syncDodge(); });
         this._connect(Main.layoutManager, 'monitors-changed', () => this._reposition());
     }
 
@@ -110,6 +116,22 @@ export class GGDockModule {
         this._signals = [];
     }
 
+    _clearTimers() {
+        for (const id of this._timers) {
+            try { GLib.source_remove(id); } catch (_e) {}
+        }
+        this._timers = [];
+        this._hideTimerId = null;
+    }
+
+    _cancelHideTimer() {
+        if (this._hideTimerId === null)
+            return;
+        try { GLib.source_remove(this._hideTimerId); } catch (_e) {}
+        this._timers = this._timers.filter(id => id !== this._hideTimerId);
+        this._hideTimerId = null;
+    }
+
     _settings() {
         return this._core?.settings ?? this._core?._settings ?? null;
     }
@@ -124,7 +146,7 @@ export class GGDockModule {
                 this._settingsIds.push(id);
             } catch (_e) {}
         }
-        for (const key of ['dock-icon-size', 'dock-running-indicator', 'dock-position']) {
+        for (const key of ['dock-icon-size', 'dock-running-indicator', 'dock-indicator-style', 'dock-position']) {
             try {
                 const id = settings.connect(`changed::${key}`, () => { this._rebuild(); this._reposition(); this._applyDynamicStyles(); });
                 this._settingsIds.push(id);
@@ -136,6 +158,10 @@ export class GGDockModule {
         } catch (_e) {}
         try {
             const id = settings.connect('changed::hide-native-dash', () => this._syncNativeDash());
+            this._settingsIds.push(id);
+        } catch (_e) {}
+        try {
+            const id = settings.connect('changed::dock-dodge', () => this._syncDodge());
             this._settingsIds.push(id);
         } catch (_e) {}
     }
@@ -263,9 +289,12 @@ export class GGDockModule {
         icon.style_class = 'gg-dock-icon';
 
         const showIndicator = this._getBool('dock-running-indicator', true);
+        const indicatorStyle = this._getString('dock-indicator-style', 'dot');
+        const visibleIndicator = showIndicator && indicatorStyle !== 'none';
         const dot = new St.Widget({
-            style_class: `gg-dock-dot${running && showIndicator ? ' gg-dock-dot-running' : ''}`,
-            opacity: showIndicator ? 255 : 0,
+            style_class: `gg-dock-dot${indicatorStyle === 'line' ? ' gg-dock-dot-line' : ''}` +
+                `${running && visibleIndicator ? ' gg-dock-dot-running' : ''}`,
+            opacity: visibleIndicator ? 255 : 0,
         });
 
         const inner = new St.BoxLayout({
@@ -310,7 +339,7 @@ export class GGDockModule {
             }
         });
 
-        btn.connect('clicked', () => this._activateApp(app));
+        btn.connect('clicked', () => this._launchApp(app, btn));
         btn.connect('button-press-event', (_actor, event) => {
             if (event.get_button() === 3) {
                 // Right click - for MVP, just activate/focus
@@ -321,6 +350,60 @@ export class GGDockModule {
         });
 
         return btn;
+    }
+
+    _launchApp(app, btn) {
+        if (!app || !this._enabled)
+            return;
+
+        const profile = this._getString('animation-profile', 'dynamic');
+        const animate = this._getBool('dock-launch-animation', true) && profile !== 'none';
+        const dynamic = profile === 'dynamic';
+
+        if (!animate || !btn) {
+            this._activateApp(app);
+            return;
+        }
+
+        const mag = Math.max(1, Math.min(2.5, this._getDouble('dock-magnification', 1.12)));
+        const peak = 1 + (mag - 1) * 0.7;
+        const wobble = dynamic ? 6 : 0;
+        try {
+            btn.set_pivot_point(0.5, 1.0);
+            btn.ease({
+                scale_x: peak,
+                scale_y: peak,
+                rotation_angle_z: -wobble,
+                translation_y: -4,
+                duration: dynamic ? 90 : 70,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
+        } catch (_e) {}
+
+        const activateId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, dynamic ? 150 : 100, () => {
+            this._activateApp(app);
+            this._timers = this._timers.filter(id => id !== activateId);
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timers.push(activateId);
+
+        const resetId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, dynamic ? 300 : 220, () => {
+            try {
+                btn.ease({
+                    scale_x: 1,
+                    scale_y: 1,
+                    rotation_angle_z: 0,
+                    translation_y: 0,
+                    duration: dynamic ? 180 : 120,
+                    mode: dynamic
+                        ? (Clutter.AnimationMode.EASE_OUT_BACK ?? Clutter.AnimationMode.EASE_OUT_QUAD)
+                        : Clutter.AnimationMode.EASE_OUT_QUAD,
+                });
+            } catch (_e) {}
+            this._timers = this._timers.filter(id => id !== resetId);
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timers.push(resetId);
     }
 
     _activateApp(app) {
@@ -457,19 +540,75 @@ export class GGDockModule {
         this._syncAutohide();
     }
 
+    _syncDodge() {
+        if (!this._enabled) {
+            this._dodgeHidden = false;
+            return;
+        }
+        if (!this._getBool('dock-dodge', false)) {
+            this._dodgeHidden = false;
+            this._syncAutohide();
+            return;
+        }
+        const windows = this._tracker?.focus_app?.get_windows?.() ?? [];
+        this._dodgeHidden = windows.some(w =>
+            w.get_maximized_vertically?.() || w.is_fullscreen?.()
+        );
+        this._syncAutohide();
+    }
+
     _syncAutohide() {
         if (!this._enabled || !this._container || !this._dockRect)
             return;
-        if (!this._getBool('dock-autohide', false)) {
-            if (this._autohideHidden) {
+        const speed = Math.max(0.1, Math.min(2, this._getDouble('dock-autohide-speed', 0.5)));
+        const duration = Math.round(180 / speed);
+        const setVisible = visible => {
+            if (!visible) {
+                this._cancelHideTimer();
+                try {
+                    this._container.ease({
+                        opacity: 0,
+                        duration,
+                        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    });
+                } catch (_e) {}
+                const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, duration + 30, () => {
+                    try { this._container.hide(); } catch (_e) {}
+                    this._hideTimerId = null;
+                    this._timers = this._timers.filter(t => t !== id);
+                    return GLib.SOURCE_REMOVE;
+                });
+                this._hideTimerId = id;
+                this._timers.push(id);
+            } else {
+                this._cancelHideTimer();
                 this._container.show();
-                this._autohideHidden = false;
+                try {
+                    this._container.ease({
+                        opacity: 255,
+                        duration,
+                        mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                    });
+                } catch (_e) {
+                    this._container.opacity = 255;
+                }
             }
+            this._autohideHidden = !visible;
+        };
+
+        if (this._dodgeHidden) {
+            if (!this._autohideHidden)
+                setVisible(false);
+            return;
+        }
+        if (!this._getBool('dock-autohide', false)) {
+            if (this._autohideHidden)
+                setVisible(true);
             return;
         }
 
         const [px, py] = global.get_pointer();
-        const {x, y, width, height, pos} = this._dockRect;
+        const {x, y, width, pos} = this._dockRect;
         const threshold = 24;
         let near = false;
         if (pos === 'bottom')
@@ -479,13 +618,10 @@ export class GGDockModule {
         else if (pos === 'right')
             near = px >= x - threshold;
 
-        if (near && this._autohideHidden) {
-            this._container.show();
-            this._autohideHidden = false;
-        } else if (!near && !this._autohideHidden) {
-            this._container.hide();
-            this._autohideHidden = true;
-        }
+        if (near && this._autohideHidden)
+            setVisible(true);
+        else if (!near && !this._autohideHidden)
+            setVisible(false);
     }
 
     _animateIn() {
