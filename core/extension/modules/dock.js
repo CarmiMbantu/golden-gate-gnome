@@ -1,5 +1,4 @@
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
@@ -18,6 +17,9 @@ export class GGDockModule {
         this._signals = [];
         this._settingsIds = [];
         this._blurEffect = null;
+        this._nativeDashTargets = [];
+        this._dockRect = null;
+        this._autohideHidden = false;
         this._appSystem = Shell.AppSystem.get_default();
         this._appFavorites = AppFavorites.getAppFavorites();
         this._tracker = Shell.WindowTracker.get_default();
@@ -59,6 +61,8 @@ export class GGDockModule {
         this._animateIn();
 
         this._enabled = true;
+        this._syncNativeDash();
+        this._connectAutohide();
         this._logger?.info('Dock module enabled');
     }
 
@@ -69,6 +73,7 @@ export class GGDockModule {
         this._disconnectSignals();
         this._disconnectSettings();
         this._removeBlur();
+        this._restoreNativeDash();
         if (this._box)
             this._clearDynamicStyles();
         if (this._container) {
@@ -113,7 +118,7 @@ export class GGDockModule {
         const settings = this._settings();
         if (!settings)
             return;
-        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius', 'dock-brightness', 'dock-spacing', 'dock-padding']) {
+        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius', 'dock-brightness', 'dock-spacing', 'dock-padding', 'dock-autohide']) {
             try {
                 const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
                 this._settingsIds.push(id);
@@ -127,6 +132,10 @@ export class GGDockModule {
         }
         try {
             const id = settings.connect('changed::dock-edge-margin', () => this._reposition());
+            this._settingsIds.push(id);
+        } catch (_e) {}
+        try {
+            const id = settings.connect('changed::hide-native-dash', () => this._syncNativeDash());
             this._settingsIds.push(id);
         } catch (_e) {}
     }
@@ -146,6 +155,7 @@ export class GGDockModule {
             return;
         this._applyBlur();
         this._applyDynamicStyles();
+        this._syncAutohide();
     }
 
     _getInt(key, fallback) {
@@ -189,7 +199,7 @@ export class GGDockModule {
             return;
         }
         const pos = this._getString('dock-position', 'bottom');
-        const margin = Math.max(0, Math.min(48, this._getInt('dock-edge-margin', 8)));
+        const margin = Math.max(0, Math.min(120, this._getInt('dock-edge-margin', 8)));
         const vertical = pos === 'left' || pos === 'right';
         this._box.vertical = vertical;
 
@@ -204,6 +214,7 @@ export class GGDockModule {
             this._container.y_align = Clutter.ActorAlign.CENTER;
             this._container.set_position(x, y);
             this._container.set_size(width, height);
+            this._dockRect = {x, y, width, height, pos};
         } else {
             const width = monitor.width;
             const height = 84;
@@ -213,8 +224,10 @@ export class GGDockModule {
             this._container.y_align = Clutter.ActorAlign.END;
             this._container.set_position(x, y);
             this._container.set_size(width, height);
+            this._dockRect = {x, y, width, height, pos};
         }
         this._container.show();
+        this._syncAutohide();
     }
 
     _rebuild() {
@@ -245,7 +258,7 @@ export class GGDockModule {
             track_hover: true,
         });
 
-        const iconSize = Math.max(28, Math.min(64, this._getInt('dock-icon-size', 42)));
+        const iconSize = Math.max(20, Math.min(96, this._getInt('dock-icon-size', 42)));
         const icon = app.create_icon_texture(iconSize);
         icon.style_class = 'gg-dock-icon';
 
@@ -275,7 +288,7 @@ export class GGDockModule {
                 return;
             }
             const dynamic = profile === 'dynamic';
-            const mag = Math.max(1.0, Math.min(1.8, this._getDouble('dock-magnification', 1.12)));
+            const mag = Math.max(1.0, Math.min(2.5, this._getDouble('dock-magnification', 1.12)));
             const scale = hover ? (dynamic ? mag : 1 + (mag - 1) * 0.5) : 1.0;
             const lift = hover ? (dynamic ? -3 : -1) : 0;
             const duration = dynamic ? 140 : 110;
@@ -333,6 +346,10 @@ export class GGDockModule {
             return;
         try {
             const sigma = this._getInt('dock-blur-sigma', 24);
+            if (sigma <= 0) {
+                this._removeBlur();
+                return;
+            }
             const brightness = this._getDouble('dock-brightness', 0.80);
             let effect = target.get_effect('gg-dock-blur');
             if (!effect) {
@@ -374,9 +391,9 @@ export class GGDockModule {
         if (!this._box)
             return;
         const opacity = Math.max(0, Math.min(1, this._getDouble('dock-opacity', 0.42)));
-        const radius = Math.max(0, Math.min(40, this._getInt('dock-radius', 22)));
-        const spacing = Math.max(0, Math.min(24, this._getInt('dock-spacing', 6)));
-        const padding = Math.max(0, Math.min(32, this._getInt('dock-padding', 10)));
+        const radius = Math.max(0, Math.min(64, this._getInt('dock-radius', 22)));
+        const spacing = Math.max(0, Math.min(48, this._getInt('dock-spacing', 6)));
+        const padding = Math.max(0, Math.min(64, this._getInt('dock-padding', 10)));
         this._box.set_style(
             `background-color: rgba(34, 30, 26, ${opacity.toFixed(2)}); ` +
             `border-radius: ${radius}px; ` +
@@ -391,6 +408,84 @@ export class GGDockModule {
         try {
             this._box.set_style(null);
         } catch (_e) {}
+    }
+
+    _syncNativeDash() {
+        if (!this._enabled || !this._getBool('hide-native-dash', true)) {
+            this._restoreNativeDash();
+            return;
+        }
+        if (this._nativeDashTargets.length === 0)
+            this._hideNativeDash();
+    }
+
+    _hideNativeDash() {
+        const overview = Main.overview;
+        const candidates = [
+            overview?.dash,
+            overview?.dash?.actor,
+            overview?._dash,
+            overview?._dash?.actor,
+            overview?.dashActor,
+            overview?._dashActor,
+            overview?._dashContainer,
+        ].filter(Boolean);
+        const seen = new Set();
+        for (const actor of candidates) {
+            if (seen.has(actor) || typeof actor.hide !== 'function')
+                continue;
+            seen.add(actor);
+            try {
+                this._nativeDashTargets.push({actor, visible: actor.visible});
+                actor.hide();
+            } catch (_e) {}
+        }
+    }
+
+    _restoreNativeDash() {
+        for (const {actor, visible} of this._nativeDashTargets) {
+            try {
+                if (visible && typeof actor.show === 'function')
+                    actor.show();
+            } catch (_e) {}
+        }
+        this._nativeDashTargets = [];
+    }
+
+    _connectAutohide() {
+        this._connect(global.stage, 'motion-event', () => this._syncAutohide());
+        this._syncAutohide();
+    }
+
+    _syncAutohide() {
+        if (!this._enabled || !this._container || !this._dockRect)
+            return;
+        if (!this._getBool('dock-autohide', false)) {
+            if (this._autohideHidden) {
+                this._container.show();
+                this._autohideHidden = false;
+            }
+            return;
+        }
+
+        const [px, py] = global.get_pointer();
+        const {x, y, width, height, pos} = this._dockRect;
+        const threshold = 24;
+        let near = false;
+        if (pos === 'bottom')
+            near = py >= y - threshold;
+        else if (pos === 'left')
+            near = px <= x + width + threshold;
+        else if (pos === 'right')
+            near = px >= x - threshold;
+
+        if (near && this._autohideHidden) {
+            this._container.show();
+            this._autohideHidden = false;
+        } else if (!near && !this._autohideHidden) {
+            this._container.hide();
+            this._autohideHidden = true;
+        }
     }
 
     _animateIn() {

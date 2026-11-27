@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.0 - 2026-11-27
+
+- **Preferences reorganized** into dedicated pages/sections: Topbar, Dock (Layout / Appearance / Behavior), Modules, Animations, About.
+- **Wider tolerance**: edge margin 0-120 (0 = flush to screen edge), padding 0-64, spacing 0-48, icon size 20-96, radius 0-64, blur 0-100, magnification 1-2.5. Zero blur now removes the effect entirely.
+- **Native dash**: `hide-native-dash` setting hides the built-in GNOME dash while GG Dock is active and restores it on disable.
+- **Autohide**: `dock-autohide` setting hides the dock until the pointer approaches its screen edge.
+
 ## 0.9.0 - 2026-11-27
 
 - **Dock settings expanded**: spacing, padding, edge margin, magnification, running indicator toggle, position (bottom/left/right).

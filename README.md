@@ -6,7 +6,7 @@ This repository does **not** copy KDE Plasma code or Apple proprietary assets. I
 
 ## Status
 
-**Current milestone: GG Core 0.9.0 (Foundation + Design System + Topbar + Settings + Dock MVP)**
+**Current milestone: GG Core 0.10.0 (Foundation + Design System + Topbar + Settings + Dock)**
 
 - [x] GNOME Shell extension scaffold (GNOME 48)
 - [x] `GGCore` lifecycle (`enable/disable`) with cleanup
@@ -17,10 +17,11 @@ This repository does **not** copy KDE Plasma code or Apple proprietary assets. I
 - [x] Design system tokens + Golden Gate Official glass preset (GNOME-mapped)
 - [x] Module registry, diagnostics logger, conflict detection
 - [x] GG Topbar MVP module (scoped panel styling)
-- [x] Preferences UI (Topbar + Dock: blur, opacity, radius, brightness, icon size, spacing, padding, margin, magnification, indicator, position)
+- [x] Preferences split into dedicated pages/sections (Topbar, Dock layout/appearance/behavior, Modules, Animations, About)
+- [x] Preferences UI (Topbar + Dock: blur, opacity, radius, brightness, icon size, spacing, padding, margin, magnification, indicator, position, autohide, hide native dash)
 - [x] Module enable/disable toggles in preferences
 - [x] Animation profile setting (none/subtle/dynamic)
-- [x] GG Dock MVP module (favorites/running apps, glass styling, configurable layout)
+- [x] GG Dock module (favorites/running apps, glass styling, configurable layout, native dash hiding)
 - [ ] Launcher, Control Center, Notifications modules
 - [ ] Full backup/restore/update installer
 

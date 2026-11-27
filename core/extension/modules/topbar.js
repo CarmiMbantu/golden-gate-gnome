@@ -96,6 +96,10 @@ export class GGTopbarModule {
     _applyBlur(panel) {
         try {
             const sigma = this._getInt('topbar-blur-sigma', 30);
+            if (sigma <= 0) {
+                this._removeBlur(panel);
+                return;
+            }
             const brightness = this._getDouble('topbar-brightness', 0.82);
             let effect = panel.get_effect('gg-topbar-blur');
             if (!effect) {

@@ -29,7 +29,7 @@
 
     <key name="topbar-blur-sigma" type="i">
       <default>30</default>
-      <range min="0" max="60"/>
+      <range min="0" max="100"/>
       <summary>Topbar blur sigma</summary>
       <description>Blur intensity for the Golden Gate top bar background.</description>
     </key>
@@ -43,7 +43,7 @@
 
     <key name="topbar-button-radius" type="i">
       <default>10</default>
-      <range min="0" max="20"/>
+      <range min="0" max="40"/>
       <summary>Topbar button radius</summary>
       <description>Border radius for top bar buttons.</description>
     </key>
@@ -57,7 +57,7 @@
 
     <key name="dock-blur-sigma" type="i">
       <default>24</default>
-      <range min="0" max="60"/>
+      <range min="0" max="100"/>
       <summary>Dock blur sigma</summary>
       <description>Blur intensity for the Golden Gate dock background.</description>
     </key>
@@ -71,7 +71,7 @@
 
     <key name="dock-radius" type="i">
       <default>22</default>
-      <range min="0" max="40"/>
+      <range min="0" max="64"/>
       <summary>Dock corner radius</summary>
       <description>Corner radius for the Golden Gate dock.</description>
     </key>
@@ -85,35 +85,35 @@
 
     <key name="dock-icon-size" type="i">
       <default>42</default>
-      <range min="28" max="64"/>
+      <range min="20" max="96"/>
       <summary>Dock icon size</summary>
       <description>Icon size for dock application icons.</description>
     </key>
 
     <key name="dock-spacing" type="i">
       <default>6</default>
-      <range min="0" max="24"/>
+      <range min="0" max="48"/>
       <summary>Dock spacing</summary>
       <description>Spacing between dock items.</description>
     </key>
 
     <key name="dock-padding" type="i">
       <default>10</default>
-      <range min="0" max="32"/>
+      <range min="0" max="64"/>
       <summary>Dock padding</summary>
       <description>Inner padding of the dock.</description>
     </key>
 
     <key name="dock-edge-margin" type="i">
       <default>8</default>
-      <range min="0" max="48"/>
+      <range min="0" max="120"/>
       <summary>Dock edge margin</summary>
       <description>Margin between dock and screen edge.</description>
     </key>
 
     <key name="dock-magnification" type="d">
       <default>1.12</default>
-      <range min="1.0" max="1.8"/>
+      <range min="1.0" max="2.5"/>
       <summary>Dock magnification</summary>
       <description>Hover magnification scale for dock icons.</description>
     </key>
@@ -122,6 +122,18 @@
       <default>true</default>
       <summary>Dock running indicator</summary>
       <description>Show running indicator dots under dock apps.</description>
+    </key>
+
+    <key name="dock-autohide" type="b">
+      <default>false</default>
+      <summary>Dock autohide</summary>
+      <description>Hide the dock until the pointer approaches its screen edge.</description>
+    </key>
+
+    <key name="hide-native-dash" type="b">
+      <default>true</default>
+      <summary>Hide native GNOME dash</summary>
+      <description>Hide the built-in GNOME dash while Golden Gate Dock is active.</description>
     </key>
 
     <key name="dock-position" type="s">
