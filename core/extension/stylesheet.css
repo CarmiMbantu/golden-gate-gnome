@@ -179,12 +179,26 @@
   icon-shadow: 0 3px 8px rgba(0, 0, 0, 0.40);
 }
 
+.gg-dock-indicator {
+  spacing: 2px;
+  height: 6px;
+}
+
+.gg-dock-indicator-dots {
+  spacing: 3px;
+}
+
 .gg-dock-dot {
   width: 4px;
   height: 4px;
   border-radius: 999px;
   background-color: transparent;
   margin-bottom: 2px;
+  transition-duration: 140ms;
+}
+
+.gg-dock-dot-idle {
+  background-color: rgba(250, 246, 239, 0.20);
 }
 
 .gg-dock-dot-running {
@@ -200,6 +214,16 @@
 
 .gg-dock-dot-line.gg-dock-dot-running {
   width: 14px;
+  height: 3px;
+}
+
+.gg-dock-dot-focused {
+  background-color: #f5b041;
+  box-shadow: 0 0 6px rgba(245, 176, 65, 0.65);
+}
+
+.gg-dock-dot-line.gg-dock-dot-focused {
+  width: 16px;
   height: 3px;
 }
 

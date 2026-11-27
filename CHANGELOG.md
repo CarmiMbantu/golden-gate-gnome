@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.12.0 - 2026-11-27
+
+- **Unified indicator rendering**: `dot`, `dots`, `line` and `none` now share one state machine (`_refreshStates()` / `_updateIndicator()`), so running/focused/launch reactions are identical for every style. Focus and window changes no longer rebuild the whole dock.
+- **`dots` style**: one indicator dot per open window (capped at 4). `none` keeps an invisible marker so icon geometry never shifts.
+- **Tunable launch bounce**: `dock-launch-scale`, `dock-launch-bounce` (wobble angle) and `dock-launch-duration` control the icon bounce before the window appears.
+- **Docs**: French course section and English contributor section describe the dock effects and where to change them.
+
 ## 0.11.0 - 2026-11-27
 
 - **Launch animation**: clicking a dock app now bounces/wobbles its icon before activating the app/window (`dock-launch-animation`, follows the animation profile).

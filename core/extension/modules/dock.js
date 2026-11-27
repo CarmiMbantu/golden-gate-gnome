@@ -24,6 +24,7 @@ export class GGDockModule {
         this._dodgeHidden = false;
         this._timers = [];
         this._hideTimerId = null;
+        this._items = new Map();
         this._appSystem = Shell.AppSystem.get_default();
         this._appFavorites = AppFavorites.getAppFavorites();
         this._tracker = Shell.WindowTracker.get_default();
@@ -80,6 +81,7 @@ export class GGDockModule {
         this._clearTimers();
         this._removeBlur();
         this._restoreNativeDash();
+        this._items.clear();
         if (this._box)
             this._clearDynamicStyles();
         if (this._container) {
@@ -96,9 +98,9 @@ export class GGDockModule {
         this._connect(this._appFavorites, 'changed', () => this._rebuild());
         this._connect(this._appSystem, 'installed-changed', () => this._rebuild());
         this._connect(this._appSystem, 'app-state-changed', () => this._rebuild());
-        this._connect(this._tracker, 'tracked-windows-changed', () => this._rebuild());
-        this._connect(global.window_manager, 'switch-workspace', () => { this._rebuild(); this._syncDodge(); });
-        this._connect(global.display, 'notify::focus-window', () => { this._rebuild(); this._syncDodge(); });
+        this._connect(this._tracker, 'tracked-windows-changed', () => { this._refreshStates(); this._syncDodge(); });
+        this._connect(global.window_manager, 'switch-workspace', () => { this._refreshStates(); this._syncDodge(); });
+        this._connect(global.display, 'notify::focus-window', () => { this._refreshStates(); this._syncDodge(); });
         this._connect(Main.layoutManager, 'monitors-changed', () => this._reposition());
     }
 
@@ -146,9 +148,20 @@ export class GGDockModule {
                 this._settingsIds.push(id);
             } catch (_e) {}
         }
-        for (const key of ['dock-icon-size', 'dock-running-indicator', 'dock-indicator-style', 'dock-position']) {
+        for (const key of ['dock-icon-size', 'dock-position']) {
             try {
-                const id = settings.connect(`changed::${key}`, () => { this._rebuild(); this._reposition(); this._applyDynamicStyles(); });
+                const id = settings.connect(`changed::${key}`, () => {
+                    this._rebuild();
+                    this._reposition();
+                    this._applyDynamicStyles();
+                    this._refreshStates();
+                });
+                this._settingsIds.push(id);
+            } catch (_e) {}
+        }
+        for (const key of ['dock-running-indicator', 'dock-indicator-style']) {
+            try {
+                const id = settings.connect(`changed::${key}`, () => this._refreshStates());
                 this._settingsIds.push(id);
             } catch (_e) {}
         }
@@ -260,10 +273,15 @@ export class GGDockModule {
         if (!this._box)
             return;
         this._box.destroy_all_children();
+        this._items.clear();
 
         const apps = this._getApps();
-        for (const app of apps)
-            this._box.add_child(this._createAppButton(app));
+        for (const app of apps) {
+            const {btn, indicator} = this._createAppButton(app);
+            this._box.add_child(btn);
+            this._items.set(app.get_id(), {app, btn, indicator});
+        }
+        this._refreshStates();
     }
 
     _getApps() {
@@ -273,12 +291,18 @@ export class GGDockModule {
         return [...favs, ...running];
     }
 
-    _createAppButton(app) {
-        const running = app.get_n_windows() > 0;
-        const focused = this._tracker.focus_app === app;
+    _createIndicator() {
+        return new St.BoxLayout({
+            style_class: 'gg-dock-indicator',
+            vertical: false,
+            x_align: Clutter.ActorAlign.CENTER,
+            reactive: false,
+        });
+    }
 
+    _createAppButton(app) {
         const btn = new St.Button({
-            style_class: `gg-dock-item${running ? ' gg-dock-item-running' : ''}${focused ? ' gg-dock-item-focused' : ''}`,
+            style_class: 'gg-dock-item',
             reactive: true,
             can_focus: true,
             track_hover: true,
@@ -288,22 +312,14 @@ export class GGDockModule {
         const icon = app.create_icon_texture(iconSize);
         icon.style_class = 'gg-dock-icon';
 
-        const showIndicator = this._getBool('dock-running-indicator', true);
-        const indicatorStyle = this._getString('dock-indicator-style', 'dot');
-        const visibleIndicator = showIndicator && indicatorStyle !== 'none';
-        const dot = new St.Widget({
-            style_class: `gg-dock-dot${indicatorStyle === 'line' ? ' gg-dock-dot-line' : ''}` +
-                `${running && visibleIndicator ? ' gg-dock-dot-running' : ''}`,
-            opacity: visibleIndicator ? 255 : 0,
-        });
-
+        const indicator = this._createIndicator();
         const inner = new St.BoxLayout({
             vertical: true,
             x_align: Clutter.ActorAlign.CENTER,
             style_class: 'gg-dock-item-inner',
         });
         inner.add_child(icon);
-        inner.add_child(dot);
+        inner.add_child(indicator);
         btn.set_child(inner);
 
         btn.set_pivot_point(0.5, 1.0);
@@ -349,7 +365,69 @@ export class GGDockModule {
             return Clutter.EVENT_PROPAGATE;
         });
 
-        return btn;
+        return {btn, indicator};
+    }
+
+    /**
+     * Refresh running/focused state without rebuilding the dock actors.
+     * Every indicator style goes through the same state machine so dot, dots,
+     * line and none all react identically to app activation.
+     */
+    _refreshStates() {
+        for (const item of this._items.values())
+            this._updateIndicator(item);
+    }
+
+    _updateIndicator(item) {
+        const {app, btn, indicator} = item;
+        if (!btn || !indicator)
+            return;
+
+        const style = this._getString('dock-indicator-style', 'dot');
+        const enabled = this._getBool('dock-running-indicator', true) && style !== 'none';
+        const running = app.get_n_windows() > 0;
+        const focused = this._tracker.focus_app === app;
+
+        btn.remove_style_class_name('gg-dock-item-running');
+        btn.remove_style_class_name('gg-dock-item-focused');
+        if (running)
+            btn.add_style_class_name('gg-dock-item-running');
+        if (focused)
+            btn.add_style_class_name('gg-dock-item-focused');
+
+        indicator.destroy_all_children();
+        indicator.style_class = `gg-dock-indicator gg-dock-indicator-${style}`;
+
+        // Always keep one marker so icon geometry is identical for all styles.
+        if (!enabled) {
+            const hidden = new St.Widget({style_class: 'gg-dock-dot'});
+            hidden.opacity = 0;
+            indicator.add_child(hidden);
+            return;
+        }
+
+        if (!running) {
+            indicator.add_child(new St.Widget({
+                style_class: 'gg-dock-dot gg-dock-dot-idle',
+            }));
+            return;
+        }
+
+        const focusedClass = focused ? ' gg-dock-dot-focused' : '';
+        if (style === 'dots') {
+            const count = Math.min(4, Math.max(1, app.get_windows().length));
+            for (let i = 0; i < count; i++) {
+                indicator.add_child(new St.Widget({
+                    style_class: `gg-dock-dot gg-dock-dot-running${focusedClass}`,
+                }));
+            }
+            return;
+        }
+
+        const shapeClass = style === 'line' ? ' gg-dock-dot-line' : '';
+        indicator.add_child(new St.Widget({
+            style_class: `gg-dock-dot${shapeClass} gg-dock-dot-running${focusedClass}`,
+        }));
     }
 
     _launchApp(app, btn) {
@@ -365,9 +443,15 @@ export class GGDockModule {
             return;
         }
 
-        const mag = Math.max(1, Math.min(2.5, this._getDouble('dock-magnification', 1.12)));
-        const peak = 1 + (mag - 1) * 0.7;
-        const wobble = dynamic ? 6 : 0;
+        const scale = Math.max(1, Math.min(2, this._getDouble('dock-launch-scale', 1.25)));
+        const bounce = Math.max(0, Math.min(15, this._getDouble('dock-launch-bounce', 6)));
+        const hold = Math.max(80, Math.min(400, this._getInt('dock-launch-duration', 150)));
+        const intensity = dynamic ? 1 : 0.6;
+        const peak = 1 + (scale - 1) * intensity;
+        const wobble = bounce * intensity;
+        const activateDelay = Math.round(hold * (dynamic ? 1 : 0.8));
+        const resetDelay = activateDelay + Math.round(hold * (dynamic ? 0.8 : 0.5));
+
         try {
             btn.set_pivot_point(0.5, 1.0);
             btn.ease({
@@ -375,19 +459,19 @@ export class GGDockModule {
                 scale_y: peak,
                 rotation_angle_z: -wobble,
                 translation_y: -4,
-                duration: dynamic ? 90 : 70,
+                duration: Math.max(60, Math.round(activateDelay * 0.6)),
                 mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             });
         } catch (_e) {}
 
-        const activateId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, dynamic ? 150 : 100, () => {
+        const activateId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, activateDelay, () => {
             this._activateApp(app);
             this._timers = this._timers.filter(id => id !== activateId);
             return GLib.SOURCE_REMOVE;
         });
         this._timers.push(activateId);
 
-        const resetId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, dynamic ? 300 : 220, () => {
+        const resetId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, resetDelay, () => {
             try {
                 btn.ease({
                     scale_x: 1,

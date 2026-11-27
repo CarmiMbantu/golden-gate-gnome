@@ -52,8 +52,8 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             settings,
             key: 'dock-indicator-style',
             title: 'Indicator style',
-            subtitle: 'Shape of the running indicator',
-            values: ['dot', 'line', 'none'],
+            subtitle: 'Shape of the running indicator (dots = one per window)',
+            values: ['dot', 'dots', 'line', 'none'],
         }));
 
         const behaviorGroup = this._group(dockPage, 'Behavior', 'Dock interaction and integration.');
@@ -61,6 +61,15 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             subtitle: 'Hover scale (1.00 - 2.50)', min: 1, max: 2.5}));
         behaviorGroup.add(this._switch({settings, key: 'dock-launch-animation',
             title: 'Launch animation', subtitle: 'Bounce/wobble icon before the window appears'}));
+        behaviorGroup.add(this._double({settings, key: 'dock-launch-scale',
+            title: 'Launch peak scale', subtitle: 'Icon scale at the top of the bounce (1.00 - 2.00)',
+            min: 1, max: 2}));
+        behaviorGroup.add(this._double({settings, key: 'dock-launch-bounce', digits: 1, step: 0.5,
+            title: 'Launch wobble angle', subtitle: 'Tilt in degrees during the bounce (0.0 - 15.0)',
+            min: 0, max: 15}));
+        behaviorGroup.add(this._spin({settings, key: 'dock-launch-duration',
+            title: 'Launch duration', subtitle: 'Delay before activating the app (80 - 400 ms)',
+            min: 80, max: 400}));
         behaviorGroup.add(this._switch({settings, key: 'dock-autohide',
             title: 'Autohide', subtitle: 'Hide the dock until the pointer nears its edge'}));
         behaviorGroup.add(this._double({settings, key: 'dock-autohide-speed', title: 'Autohide speed',

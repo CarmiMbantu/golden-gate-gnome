@@ -121,19 +121,40 @@
     <key name="dock-running-indicator" type="b">
       <default>true</default>
       <summary>Dock running indicator</summary>
-      <description>Show running indicator dots under dock apps.</description>
+      <description>Show a running indicator under dock apps.</description>
     </key>
 
     <key name="dock-indicator-style" type="s">
       <default>'dot'</default>
       <summary>Dock indicator style</summary>
-      <description>Running indicator style: dot, line, or none.</description>
+      <description>Running indicator style: dot, dots (one per window), line, or none.</description>
     </key>
 
     <key name="dock-launch-animation" type="b">
       <default>true</default>
       <summary>Dock launch animation</summary>
       <description>Animate the app icon when launching before the window appears.</description>
+    </key>
+
+    <key name="dock-launch-scale" type="d">
+      <default>1.25</default>
+      <range min="1.0" max="2.0"/>
+      <summary>Dock launch peak scale</summary>
+      <description>Peak icon scale during the launch bounce.</description>
+    </key>
+
+    <key name="dock-launch-bounce" type="d">
+      <default>6.0</default>
+      <range min="0.0" max="15.0"/>
+      <summary>Dock launch bounce angle</summary>
+      <description>Wobble angle in degrees during the launch animation.</description>
+    </key>
+
+    <key name="dock-launch-duration" type="i">
+      <default>150</default>
+      <range min="80" max="400"/>
+      <summary>Dock launch duration</summary>
+      <description>Delay in milliseconds before activating the app after the bounce.</description>
     </key>
 
     <key name="dock-dodge" type="b">
