@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 - 2026-11-27
+
+- Dock: remove visible item boxes/backgrounds around icons; keep hover subtle and running dot indicator.
+
 ## 0.6.1 - 2026-11-27
 
 - Dock visual polish: stronger glass highlights, refined spacing/shadow, hover scale animation, focus/app-state signal updates.

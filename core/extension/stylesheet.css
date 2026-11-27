@@ -154,16 +154,21 @@
 .gg-dock-item {
   padding: 6px 7px 2px 7px;
   border-radius: 14px;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
   transition-duration: 160ms;
 }
 
 .gg-dock-item:hover,
 .gg-dock-item:focus {
-  background-color: rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: none;
+  box-shadow: none;
 }
 
 .gg-dock-item-focused {
-  background-color: rgba(245, 176, 65, 0.14);
+  background-color: transparent;
 }
 
 .gg-dock-item-inner {
