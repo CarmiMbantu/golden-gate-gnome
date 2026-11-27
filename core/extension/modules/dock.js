@@ -113,16 +113,20 @@ export class GGDockModule {
         const settings = this._settings();
         if (!settings)
             return;
-        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius', 'dock-brightness']) {
+        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius', 'dock-brightness', 'dock-spacing', 'dock-padding']) {
             try {
                 const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
                 this._settingsIds.push(id);
-            } catch (_e) {
-                // key may not exist in older schema
-            }
+            } catch (_e) {}
+        }
+        for (const key of ['dock-icon-size', 'dock-running-indicator', 'dock-position']) {
+            try {
+                const id = settings.connect(`changed::${key}`, () => { this._rebuild(); this._reposition(); this._applyDynamicStyles(); });
+                this._settingsIds.push(id);
+            } catch (_e) {}
         }
         try {
-            const id = settings.connect('changed::dock-icon-size', () => this._rebuild());
+            const id = settings.connect('changed::dock-edge-margin', () => this._reposition());
             this._settingsIds.push(id);
         } catch (_e) {}
     }
@@ -168,19 +172,48 @@ export class GGDockModule {
         }
     }
 
+    _getBool(key, fallback) {
+        try {
+            return this._settings()?.get_boolean(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
     _reposition() {
-        if (!this._container)
+        if (!this._container || !this._box)
             return;
         const monitor = Main.layoutManager.primaryMonitor;
         if (!monitor) {
             this._container.hide();
             return;
         }
-        const width = monitor.width;
-        const height = 84;
-        const bottomMargin = 10;
-        this._container.set_position(monitor.x, monitor.y + monitor.height - height - bottomMargin);
-        this._container.set_size(width, height);
+        const pos = this._getString('dock-position', 'bottom');
+        const margin = Math.max(0, Math.min(48, this._getInt('dock-edge-margin', 8)));
+        const vertical = pos === 'left' || pos === 'right';
+        this._box.vertical = vertical;
+
+        if (vertical) {
+            const width = 84;
+            const height = monitor.height - margin * 2;
+            const x = pos === 'left'
+                ? monitor.x + margin
+                : monitor.x + monitor.width - width - margin;
+            const y = monitor.y + margin;
+            this._container.x_align = pos === 'left' ? Clutter.ActorAlign.START : Clutter.ActorAlign.END;
+            this._container.y_align = Clutter.ActorAlign.CENTER;
+            this._container.set_position(x, y);
+            this._container.set_size(width, height);
+        } else {
+            const width = monitor.width;
+            const height = 84;
+            const x = monitor.x;
+            const y = monitor.y + monitor.height - height - margin;
+            this._container.x_align = Clutter.ActorAlign.CENTER;
+            this._container.y_align = Clutter.ActorAlign.END;
+            this._container.set_position(x, y);
+            this._container.set_size(width, height);
+        }
         this._container.show();
     }
 
@@ -216,8 +249,10 @@ export class GGDockModule {
         const icon = app.create_icon_texture(iconSize);
         icon.style_class = 'gg-dock-icon';
 
+        const showIndicator = this._getBool('dock-running-indicator', true);
         const dot = new St.Widget({
-            style_class: `gg-dock-dot${running ? ' gg-dock-dot-running' : ''}`,
+            style_class: `gg-dock-dot${running && showIndicator ? ' gg-dock-dot-running' : ''}`,
+            opacity: showIndicator ? 255 : 0,
         });
 
         const inner = new St.BoxLayout({
@@ -240,11 +275,12 @@ export class GGDockModule {
                 return;
             }
             const dynamic = profile === 'dynamic';
-            const scale = hover ? (dynamic ? 1.12 : 1.06) : 1.0;
+            const mag = Math.max(1.0, Math.min(1.8, this._getDouble('dock-magnification', 1.12)));
+            const scale = hover ? (dynamic ? mag : 1 + (mag - 1) * 0.5) : 1.0;
             const lift = hover ? (dynamic ? -3 : -1) : 0;
             const duration = dynamic ? 140 : 110;
             const mode = dynamic
-                ? Clutter.AnimationMode.EASE_OUT_BACK
+                ? (Clutter.AnimationMode.EASE_OUT_BACK ?? Clutter.AnimationMode.EASE_OUT_QUAD)
                 : Clutter.AnimationMode.EASE_OUT_QUAD;
             try {
                 btn.ease({
@@ -339,9 +375,13 @@ export class GGDockModule {
             return;
         const opacity = Math.max(0, Math.min(1, this._getDouble('dock-opacity', 0.42)));
         const radius = Math.max(0, Math.min(40, this._getInt('dock-radius', 22)));
+        const spacing = Math.max(0, Math.min(24, this._getInt('dock-spacing', 6)));
+        const padding = Math.max(0, Math.min(32, this._getInt('dock-padding', 10)));
         this._box.set_style(
             `background-color: rgba(34, 30, 26, ${opacity.toFixed(2)}); ` +
-            `border-radius: ${radius}px;`
+            `border-radius: ${radius}px; ` +
+            `spacing: ${spacing}px; ` +
+            `padding: ${padding}px;`
         );
     }
 
@@ -360,10 +400,14 @@ export class GGDockModule {
         if (profile === 'none')
             return;
         const dynamic = profile === 'dynamic';
+        const pos = this._getString('dock-position', 'bottom');
+        const offset = dynamic ? 18 : 8;
         try {
-            this._container.translation_y = dynamic ? 18 : 8;
+            this._container.translation_x = pos === 'left' ? -offset : pos === 'right' ? offset : 0;
+            this._container.translation_y = pos === 'bottom' ? offset : 0;
             this._container.opacity = 0;
             this._container.ease({
+                translation_x: 0,
                 translation_y: 0,
                 opacity: 255,
                 duration: dynamic ? 220 : 160,
@@ -372,6 +416,7 @@ export class GGDockModule {
                     : Clutter.AnimationMode.EASE_OUT_QUAD,
             });
         } catch (_e) {
+            this._container.translation_x = 0;
             this._container.translation_y = 0;
             this._container.opacity = 255;
         }

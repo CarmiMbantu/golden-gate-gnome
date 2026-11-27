@@ -103,6 +103,70 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             step: 1,
         }));
 
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-spacing',
+            title: 'Spacing',
+            subtitle: 'Spacing between dock items (0 - 24)',
+            min: 0,
+            max: 24,
+            step: 1,
+        }));
+
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-padding',
+            title: 'Padding',
+            subtitle: 'Inner dock padding (0 - 32)',
+            min: 0,
+            max: 32,
+            step: 1,
+        }));
+
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-edge-margin',
+            title: 'Edge margin',
+            subtitle: 'Distance from screen edge (0 - 48)',
+            min: 0,
+            max: 48,
+            step: 1,
+        }));
+
+        dockGroup.add(this._createOpacityRow({
+            settings,
+            key: 'dock-magnification',
+            title: 'Magnification',
+            subtitle: 'Hover scale (1.00 - 1.80)',
+        }));
+
+        const posRow = new Adw.ComboRow({
+            title: 'Position',
+            subtitle: 'Dock screen edge',
+        });
+        const posModel = new Gtk.StringList();
+        for (const label of ['bottom', 'left', 'right'])
+            posModel.append(label);
+        posRow.model = posModel;
+        const curPos = settings.get_string('dock-position');
+        const posIdx = ['bottom', 'left', 'right'].indexOf(curPos);
+        posRow.selected = posIdx >= 0 ? posIdx : 0;
+        posRow.connect('notify::selected', () => {
+            const values = ['bottom', 'left', 'right'];
+            settings.set_string('dock-position', values[posRow.selected] ?? 'bottom');
+        });
+        dockGroup.add(posRow);
+
+        const indRow = new Adw.ActionRow({
+            title: 'Running indicator',
+            subtitle: 'Show running dot under apps',
+        });
+        const indSw = new Gtk.Switch({valign: Gtk.Align.CENTER, active: settings.get_boolean('dock-running-indicator')});
+        indSw.connect('notify::active', () => settings.set_boolean('dock-running-indicator', indSw.active));
+        indRow.add_suffix(indSw);
+        indRow.activatable_widget = indSw;
+        dockGroup.add(indRow);
+
         const modulesGroup = new Adw.PreferencesGroup({
             title: 'Modules',
             description: 'Enable or disable Golden Gate modules.',

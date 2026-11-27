@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 - 2026-11-27
+
+- **Dock settings expanded**: spacing, padding, edge margin, magnification, running indicator toggle, position (bottom/left/right).
+- Dock layout/animation updated to respect position and magnification settings.
+
 ## 0.8.0 - 2026-11-27
 
 - **Module toggles**: preferences now allow enabling/disabling Topbar and Dock modules; core syncs `enabled-modules` live.

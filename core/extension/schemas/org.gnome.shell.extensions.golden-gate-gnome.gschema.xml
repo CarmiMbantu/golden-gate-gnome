@@ -90,6 +90,46 @@
       <description>Icon size for dock application icons.</description>
     </key>
 
+    <key name="dock-spacing" type="i">
+      <default>6</default>
+      <range min="0" max="24"/>
+      <summary>Dock spacing</summary>
+      <description>Spacing between dock items.</description>
+    </key>
+
+    <key name="dock-padding" type="i">
+      <default>10</default>
+      <range min="0" max="32"/>
+      <summary>Dock padding</summary>
+      <description>Inner padding of the dock.</description>
+    </key>
+
+    <key name="dock-edge-margin" type="i">
+      <default>8</default>
+      <range min="0" max="48"/>
+      <summary>Dock edge margin</summary>
+      <description>Margin between dock and screen edge.</description>
+    </key>
+
+    <key name="dock-magnification" type="d">
+      <default>1.12</default>
+      <range min="1.0" max="1.8"/>
+      <summary>Dock magnification</summary>
+      <description>Hover magnification scale for dock icons.</description>
+    </key>
+
+    <key name="dock-running-indicator" type="b">
+      <default>true</default>
+      <summary>Dock running indicator</summary>
+      <description>Show running indicator dots under dock apps.</description>
+    </key>
+
+    <key name="dock-position" type="s">
+      <default>'bottom'</default>
+      <summary>Dock position</summary>
+      <description>Dock screen edge: bottom, left, or right.</description>
+    </key>
+
     <key name="animation-profile" type="s">
       <default>'dynamic'</default>
       <summary>Animation profile</summary>
