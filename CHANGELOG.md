@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 - 2026-11-27
+
+- Topbar glass pass: add best-effort `Shell.BlurEffect` (BACKGROUND mode) with CSS fallback; increase panel translucency for real glass feel.
+
 ## 0.4.1 - 2026-11-27
 
 - Topbar fidelity pass: gradient glass background, refined button spacing/radius, stronger hover/active states, clock weight, icon shadows.
