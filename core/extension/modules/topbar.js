@@ -42,19 +42,26 @@ export class GGTopbarModule {
 
     _applyBlur(panel) {
         try {
-            if (this._blurEffect)
+            if (panel.get_effect('gg-topbar-blur'))
                 return;
-            // GNOME Shell background blur (best-effort). Falls back to CSS-only glass.
-            this._blurEffect = new Shell.BlurEffect({
-                mode: Shell.BlurMode.BACKGROUND,
+
+            const effect = new Shell.BlurEffect({
                 brightness: 0.82,
-                sigma: 24,
+                mode: Shell.BlurMode?.BACKGROUND ?? 0,
             });
-            panel.add_effect_with_name('gg-topbar-blur', this._blurEffect);
-            this._logger?.info('Topbar blur effect applied');
+
+            // GNOME versions differ: some use sigma, others radius.
+            if ('sigma' in effect)
+                effect.sigma = 24;
+            if ('radius' in effect)
+                effect.radius = 24;
+
+            panel.add_effect_with_name('gg-topbar-blur', effect);
+            this._blurEffect = effect;
+            console.log('[Golden Gate GNOME] Topbar blur effect applied');
         } catch (error) {
             this._blurEffect = null;
-            this._logger?.warn(`Topbar blur unavailable, using CSS fallback: ${error}`);
+            console.warn(`[Golden Gate GNOME] Topbar blur unavailable, CSS fallback: ${error}`);
         }
     }
 
@@ -63,7 +70,7 @@ export class GGTopbarModule {
             if (panel.get_effect('gg-topbar-blur'))
                 panel.remove_effect_by_name('gg-topbar-blur');
         } catch (error) {
-            this._logger?.warn(`Topbar blur cleanup failed: ${error}`);
+            console.warn(`[Golden Gate GNOME] Topbar blur cleanup failed: ${error}`);
         } finally {
             this._blurEffect = null;
         }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.3 - 2026-11-27
+
+- Topbar blur fix: robust Shell.BlurEffect setup (sigma/radius), explicit console logs, simplified box-shadow to avoid GNOME Shell CSS warnings.
+
 ## 0.4.2 - 2026-11-27
 
 - Topbar glass pass: add best-effort `Shell.BlurEffect` (BACKGROUND mode) with CSS fallback; increase panel translucency for real glass feel.
