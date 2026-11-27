@@ -52,13 +52,13 @@ export class GGTopbarModule {
 
             // GNOME versions differ: some use sigma, others radius.
             if ('sigma' in effect)
-                effect.sigma = 24;
+                effect.sigma = 30;
             if ('radius' in effect)
-                effect.radius = 24;
+                effect.radius = 30;
 
             panel.add_effect_with_name('gg-topbar-blur', effect);
             this._blurEffect = effect;
-            console.log('[Golden Gate GNOME] Topbar blur effect applied');
+            console.log('[Golden Gate GNOME] Topbar blur effect applied (sigma/radius=30)');
         } catch (error) {
             this._blurEffect = null;
             console.warn(`[Golden Gate GNOME] Topbar blur unavailable, CSS fallback: ${error}`);

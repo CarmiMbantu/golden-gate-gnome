@@ -13,7 +13,7 @@ import {GGModuleRegistry} from './lib/moduleRegistry.js';
 import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
 
-const VERSION = '0.4.3';
+const VERSION = '0.4.4';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**

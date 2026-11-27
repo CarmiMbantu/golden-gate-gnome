@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4 - 2026-11-27
+
+- Topbar glass tuning: stronger blur (sigma/radius 30), lighter translucency, top highlight border, adjusted gradient for liquid-glass feel.
+
 ## 0.4.3 - 2026-11-27
 
 - Topbar blur fix: robust Shell.BlurEffect setup (sigma/radius), explicit console logs, simplified box-shadow to avoid GNOME Shell CSS warnings.
