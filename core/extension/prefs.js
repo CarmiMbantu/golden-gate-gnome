@@ -1,0 +1,103 @@
+import Adw from 'gi://Adw';
+import Gtk from 'gi://Gtk';
+
+import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
+
+export default class GoldenGatePreferences extends ExtensionPreferences {
+    fillPreferencesWindow(window) {
+        const settings = this.getSettings();
+
+        const page = new Adw.PreferencesPage({
+            title: 'Golden Gate',
+            icon_name: 'preferences-system-symbolic',
+        });
+        window.add(page);
+
+        const topbarGroup = new Adw.PreferencesGroup({
+            title: 'Topbar',
+            description: 'Adjust Golden Gate top bar appearance.',
+        });
+        page.add(topbarGroup);
+
+        topbarGroup.add(this._createSpinRow({
+            settings,
+            key: 'topbar-blur-sigma',
+            title: 'Blur intensity',
+            subtitle: 'Shell blur sigma/radius (0 = no blur)',
+            min: 0,
+            max: 60,
+            step: 1,
+        }));
+
+        topbarGroup.add(this._createSpinRow({
+            settings,
+            key: 'topbar-button-radius',
+            title: 'Button radius',
+            subtitle: 'Corner radius for panel buttons',
+            min: 0,
+            max: 20,
+            step: 1,
+        }));
+
+        topbarGroup.add(this._createOpacityRow(settings));
+
+        const infoGroup = new Adw.PreferencesGroup({
+            title: 'About',
+        });
+        page.add(infoGroup);
+
+        const infoRow = new Adw.ActionRow({
+            title: 'Golden Gate GNOME',
+            subtitle: 'Settings apply live to the topbar module.',
+        });
+        infoGroup.add(infoRow);
+    }
+
+    _createSpinRow({settings, key, title, subtitle, min, max, step}) {
+        const row = new Adw.ActionRow({title, subtitle});
+        const adjustment = new Gtk.Adjustment({
+            lower: min,
+            upper: max,
+            step_increment: step,
+            page_increment: step * 5,
+            value: settings.get_int(key),
+        });
+        const spin = new Gtk.SpinButton({
+            adjustment,
+            valign: Gtk.Align.CENTER,
+            numeric: true,
+        });
+        spin.connect('value-changed', () => {
+            settings.set_int(key, spin.get_value_as_int());
+        });
+        row.add_suffix(spin);
+        row.activatable_widget = spin;
+        return row;
+    }
+
+    _createOpacityRow(settings) {
+        const row = new Adw.ActionRow({
+            title: 'Background opacity',
+            subtitle: 'Topbar background translucency (0.00 - 1.00)',
+        });
+        const adjustment = new Gtk.Adjustment({
+            lower: 0,
+            upper: 1,
+            step_increment: 0.01,
+            page_increment: 0.05,
+            value: settings.get_double('topbar-opacity'),
+        });
+        const spin = new Gtk.SpinButton({
+            adjustment,
+            digits: 2,
+            valign: Gtk.Align.CENTER,
+            numeric: true,
+        });
+        spin.connect('value-changed', () => {
+            settings.set_double('topbar-opacity', spin.get_value());
+        });
+        row.add_suffix(spin);
+        row.activatable_widget = spin;
+        return row;
+    }
+}

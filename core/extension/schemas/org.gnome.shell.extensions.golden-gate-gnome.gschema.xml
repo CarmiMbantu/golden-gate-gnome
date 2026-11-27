@@ -27,5 +27,26 @@
       <description>Last detected conflicting GNOME extensions.</description>
     </key>
 
+    <key name="topbar-blur-sigma" type="i">
+      <default>30</default>
+      <range min="0" max="60"/>
+      <summary>Topbar blur sigma</summary>
+      <description>Blur intensity for the Golden Gate top bar background.</description>
+    </key>
+
+    <key name="topbar-opacity" type="d">
+      <default>0.30</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Topbar background opacity</summary>
+      <description>Background opacity for the Golden Gate top bar.</description>
+    </key>
+
+    <key name="topbar-button-radius" type="i">
+      <default>10</default>
+      <range min="0" max="20"/>
+      <summary>Topbar button radius</summary>
+      <description>Border radius for top bar buttons.</description>
+    </key>
+
   </schema>
 </schemalist>

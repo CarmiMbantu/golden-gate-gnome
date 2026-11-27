@@ -2,12 +2,14 @@ import Shell from 'gi://Shell';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 export class GGTopbarModule {
-    constructor(logger) {
+    constructor(core) {
         this.id = 'topbar';
         this.name = 'GG Topbar';
-        this._logger = logger;
+        this._core = core;
+        this._logger = core?.logger ?? null;
         this._enabled = false;
         this._blurEffect = null;
+        this._settingsIds = [];
     }
 
     enable() {
@@ -22,6 +24,8 @@ export class GGTopbarModule {
 
         panel.add_style_class_name('gg-topbar');
         this._applyBlur(panel);
+        this._applyDynamicStyles(panel);
+        this._connectSettings();
         this._enabled = true;
         this._logger?.info('Topbar module enabled');
     }
@@ -31,8 +35,10 @@ export class GGTopbarModule {
             return;
 
         const panel = Main.panel;
+        this._disconnectSettings();
         if (panel) {
             this._removeBlur(panel);
+            this._clearDynamicStyles(panel);
             panel.remove_style_class_name('gg-topbar');
         }
 
@@ -40,25 +46,69 @@ export class GGTopbarModule {
         this._logger?.info('Topbar module disabled');
     }
 
+    _settings() {
+        return this._core?._settings ?? null;
+    }
+
+    _connectSettings() {
+        const settings = this._settings();
+        if (!settings)
+            return;
+        for (const key of ['topbar-blur-sigma', 'topbar-opacity', 'topbar-button-radius']) {
+            const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
+            this._settingsIds.push(id);
+        }
+    }
+
+    _disconnectSettings() {
+        const settings = this._settings();
+        if (settings) {
+            for (const id of this._settingsIds)
+                settings.disconnect(id);
+        }
+        this._settingsIds = [];
+    }
+
+    _onSettingsChanged() {
+        const panel = Main.panel;
+        if (!panel || !this._enabled)
+            return;
+        this._applyBlur(panel);
+        this._applyDynamicStyles(panel);
+    }
+
+    _getInt(key, fallback) {
+        try {
+            return this._settings()?.get_int(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
+    _getDouble(key, fallback) {
+        try {
+            return this._settings()?.get_double(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
     _applyBlur(panel) {
         try {
-            if (panel.get_effect('gg-topbar-blur'))
-                return;
-
-            const effect = new Shell.BlurEffect({
-                brightness: 0.82,
-                mode: Shell.BlurMode?.BACKGROUND ?? 0,
-            });
-
-            // GNOME versions differ: some use sigma, others radius.
+            const sigma = this._getInt('topbar-blur-sigma', 30);
+            let effect = panel.get_effect('gg-topbar-blur');
+            if (!effect) {
+                effect = new Shell.BlurEffect({
+                    brightness: 0.82,
+                    mode: Shell.BlurMode?.BACKGROUND ?? 0,
+                });
+                panel.add_effect_with_name('gg-topbar-blur', effect);
+            }
             if ('sigma' in effect)
-                effect.sigma = 30;
+                effect.sigma = sigma;
             if ('radius' in effect)
-                effect.radius = 30;
-
-            panel.add_effect_with_name('gg-topbar-blur', effect);
+                effect.radius = sigma;
             this._blurEffect = effect;
-            console.log('[Golden Gate GNOME] Topbar blur effect applied (sigma/radius=30)');
         } catch (error) {
             this._blurEffect = null;
             console.warn(`[Golden Gate GNOME] Topbar blur unavailable, CSS fallback: ${error}`);
@@ -73,6 +123,49 @@ export class GGTopbarModule {
             console.warn(`[Golden Gate GNOME] Topbar blur cleanup failed: ${error}`);
         } finally {
             this._blurEffect = null;
+        }
+    }
+
+    _applyDynamicStyles(panel) {
+        const opacity = Math.max(0, Math.min(1, this._getDouble('topbar-opacity', 0.30)));
+        const startOpacity = Math.max(0, Math.min(1, opacity + 0.06));
+        const endOpacity = Math.max(0, Math.min(1, opacity - 0.06));
+        panel.set_style(
+            `background-gradient-direction: vertical; ` +
+            `background-gradient-start: rgba(78,68,56,${startOpacity.toFixed(2)}); ` +
+            `background-gradient-end: rgba(30,26,22,${endOpacity.toFixed(2)});`
+        );
+
+        const radius = Math.max(0, Math.min(20, this._getInt('topbar-button-radius', 10)));
+        this._applyButtonRadius(panel, radius);
+    }
+
+    _applyButtonRadius(panel, radius) {
+        const boxes = [panel._leftBox, panel._centerBox, panel._rightBox].filter(Boolean);
+        for (const box of boxes) {
+            for (const child of box.get_children?.() ?? []) {
+                try {
+                    if (child.has_style_class_name?.('panel-button'))
+                        child.set_style(`border-radius: ${radius}px;`);
+                } catch (_e) {
+                    // ignore individual child styling failures
+                }
+            }
+        }
+    }
+
+    _clearDynamicStyles(panel) {
+        try {
+            panel.set_style(null);
+        } catch (_e) {}
+        const boxes = [panel._leftBox, panel._centerBox, panel._rightBox].filter(Boolean);
+        for (const box of boxes) {
+            for (const child of box.get_children?.() ?? []) {
+                try {
+                    if (child.has_style_class_name?.('panel-button'))
+                        child.set_style(null);
+                } catch (_e) {}
+            }
         }
     }
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0 - 2026-11-27
+
+- **Settings**: added GSettings keys and `prefs.js` (GTK4/Adw) for topbar blur, opacity, and button radius.
+- Topbar module now listens to settings changes and applies them live.
+
 ## 0.4.5 - 2026-11-27
 
 - Topbar polish: warmer Golden Gate tint, subtle gold bottom border, stronger text contrast.

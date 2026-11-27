@@ -13,7 +13,7 @@ import {GGModuleRegistry} from './lib/moduleRegistry.js';
 import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
 
-const VERSION = '0.4.5';
+const VERSION = '0.5.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
@@ -89,6 +89,10 @@ export class GGCore {
         return preset?.label ?? this._getActivePreset();
     }
 
+    get settings() {
+        return this._settings;
+    }
+
     refreshConflicts() {
         this._conflicts = detectConflicts();
         this._persistConflicts();
@@ -98,7 +102,7 @@ export class GGCore {
     _registerModules() {
         if (this._registry.size > 0)
             return;
-        this._registry.register(new GGTopbarModule(this._logger));
+        this._registry.register(new GGTopbarModule(this));
     }
 
     _loadSettings() {
