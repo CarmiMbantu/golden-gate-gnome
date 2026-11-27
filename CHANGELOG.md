@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-11-27
+
+- Topbar fidelity pass: gradient glass background, refined button spacing/radius, stronger hover/active states, clock weight, icon shadows.
+
 ## 0.4.0 - 2026-11-27
 
 - **GG Topbar MVP**: new module (`modules/topbar.js`) registered through module registry.

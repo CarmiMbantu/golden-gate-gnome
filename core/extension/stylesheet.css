@@ -68,29 +68,42 @@
   background-color: rgba(255, 255, 255, 0.12);
 }
 
-/* GG Topbar MVP - scoped to .gg-topbar */
+/* GG Topbar - fidelity pass (scoped to .gg-topbar) */
 #panel.gg-topbar {
-  background-color: rgba(28, 26, 24, 0.58);
+  background-gradient-direction: vertical;
+  background-gradient-start: rgba(40, 36, 32, 0.72);
+  background-gradient-end: rgba(24, 22, 20, 0.56);
   border-bottom: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.24);
   color: #f7f3ea;
   font-weight: 500;
+  height: 34px;
+  transition-duration: 180ms;
 }
 
 #panel.gg-topbar .panel-button {
+  -natural-hpadding: 10px;
+  -minimum-hpadding: 8px;
   color: #f7f3ea;
   border-radius: 10px;
-  transition-duration: 120ms;
+  margin: 3px 2px;
+  transition-duration: 140ms;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-#panel.gg-topbar .panel-button:hover,
+#panel.gg-topbar .panel-button:hover {
+  background-color: rgba(245, 176, 65, 0.14);
+  color: #fff8ec;
+  box-shadow: inset 0 0 0 1px rgba(245, 176, 65, 0.14);
+}
+
 #panel.gg-topbar .panel-button:active,
 #panel.gg-topbar .panel-button:overview,
 #panel.gg-topbar .panel-button:focus,
 #panel.gg-topbar .panel-button:checked {
-  background-color: rgba(245, 176, 65, 0.16);
+  background-color: rgba(245, 176, 65, 0.22);
   color: #fff8ec;
-  box-shadow: inset 0 0 0 1px rgba(245, 176, 65, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(245, 176, 65, 0.22);
 }
 
 #panel.gg-topbar .panel-button .system-status-icon,
@@ -103,7 +116,20 @@
   spacing: 4px;
 }
 
+#panel.gg-topbar .clock-display {
+  font-weight: 600;
+}
+
 #panel.gg-topbar .panel-button#panelActivities .workspace-dot {
   background-color: #f5b041;
+}
+
+#panel.gg-topbar .panel-status-indicators-box,
+#panel.gg-topbar .panel-status-menu-box {
+  spacing: 4px;
+}
+
+#panel.gg-topbar Gjs_ui_panel_AggregateMenu.panel-button .system-status-icon {
+  margin: 0 1px;
 }
 
