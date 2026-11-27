@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 - 2026-11-27
+
+- **GG Dock MVP**: new dock module with favorites + running apps, click to activate/minimize, running/focused indicators, and scoped Golden Gate styling.
+- Dock uses best-effort `Shell.BlurEffect` (BACKGROUND) with cleanup on disable.
+- **Settings**: added dock blur/opacity/radius controls in GSettings + prefs, applied live.
+- Added dock module to registry and smoke checks.
+
 ## 0.5.0 - 2026-11-27
 
 - **Settings**: added GSettings keys and `prefs.js` (GTK4/Adw) for topbar blur, opacity, and button radius.

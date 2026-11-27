@@ -48,5 +48,26 @@
       <description>Border radius for top bar buttons.</description>
     </key>
 
+    <key name="dock-blur-sigma" type="i">
+      <default>24</default>
+      <range min="0" max="60"/>
+      <summary>Dock blur sigma</summary>
+      <description>Blur intensity for the Golden Gate dock background.</description>
+    </key>
+
+    <key name="dock-opacity" type="d">
+      <default>0.42</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Dock background opacity</summary>
+      <description>Background opacity for the Golden Gate dock.</description>
+    </key>
+
+    <key name="dock-radius" type="i">
+      <default>22</default>
+      <range min="0" max="40"/>
+      <summary>Dock corner radius</summary>
+      <description>Corner radius for the Golden Gate dock.</description>
+    </key>
+
   </schema>
 </schemalist>

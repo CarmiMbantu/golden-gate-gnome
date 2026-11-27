@@ -135,3 +135,52 @@
   margin: 0 1px;
 }
 
+/* GG Dock MVP */
+.gg-dock-container {
+  padding-bottom: 6px;
+}
+
+.gg-dock {
+  spacing: 8px;
+  padding: 8px 12px;
+  background-color: rgba(34, 30, 26, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.gg-dock-item {
+  padding: 6px 6px 2px 6px;
+  border-radius: 14px;
+  transition-duration: 140ms;
+}
+
+.gg-dock-item:hover,
+.gg-dock-item:focus {
+  background-color: rgba(245, 176, 65, 0.14);
+}
+
+.gg-dock-item-focused {
+  background-color: rgba(245, 176, 65, 0.18);
+}
+
+.gg-dock-item-inner {
+  spacing: 3px;
+}
+
+.gg-dock-icon {
+  icon-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.gg-dock-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: transparent;
+  margin-bottom: 1px;
+}
+
+.gg-dock-dot-running {
+  background-color: rgba(247, 243, 234, 0.9);
+}
+

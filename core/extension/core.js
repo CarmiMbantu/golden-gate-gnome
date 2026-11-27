@@ -12,8 +12,9 @@ import {GGLogger} from './lib/logger.js';
 import {GGModuleRegistry} from './lib/moduleRegistry.js';
 import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
+import {GGDockModule} from './modules/dock.js';
 
-const VERSION = '0.5.0';
+const VERSION = '0.6.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
 
 /**
@@ -103,6 +104,7 @@ export class GGCore {
         if (this._registry.size > 0)
             return;
         this._registry.register(new GGTopbarModule(this));
+        this._registry.register(new GGDockModule(this));
     }
 
     _loadSettings() {

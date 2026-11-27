@@ -1,0 +1,305 @@
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+export class GGDockModule {
+    constructor(core) {
+        this.id = 'dock';
+        this.name = 'GG Dock';
+        this._core = core;
+        this._logger = core?.logger ?? null;
+        this._enabled = false;
+        this._container = null;
+        this._box = null;
+        this._signals = [];
+        this._settingsIds = [];
+        this._blurEffect = null;
+        this._appSystem = Shell.AppSystem.get_default();
+        this._appFavorites = AppFavorites.getAppFavorites();
+        this._tracker = Shell.WindowTracker.get_default();
+    }
+
+    enable() {
+        if (this._enabled)
+            return;
+
+        this._container = new St.Bin({
+            name: 'gg-dock-container',
+            style_class: 'gg-dock-container',
+            reactive: true,
+            can_focus: false,
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.END,
+            x_expand: true,
+            y_expand: true,
+        });
+
+        this._box = new St.BoxLayout({
+            style_class: 'gg-dock',
+            vertical: false,
+            reactive: true,
+        });
+        this._container.set_child(this._box);
+
+        Main.layoutManager.addChrome(this._container, {
+            affectsStruts: false,
+            trackFullscreen: true,
+        });
+
+        this._connectSignals();
+        this._connectSettings();
+        this._rebuild();
+        this._reposition();
+        this._applyBlur();
+        this._applyDynamicStyles();
+
+        this._enabled = true;
+        this._logger?.info('Dock module enabled');
+    }
+
+    disable() {
+        if (!this._enabled)
+            return;
+
+        this._disconnectSignals();
+        this._disconnectSettings();
+        this._removeBlur();
+        if (this._box)
+            this._clearDynamicStyles();
+        if (this._container) {
+            Main.layoutManager.removeChrome(this._container);
+            this._container.destroy();
+            this._container = null;
+        }
+        this._box = null;
+        this._enabled = false;
+        this._logger?.info('Dock module disabled');
+    }
+
+    _connectSignals() {
+        this._connect(this._appFavorites, 'changed', () => this._rebuild());
+        this._connect(this._appSystem, 'installed-changed', () => this._rebuild());
+        this._connect(this._tracker, 'tracked-windows-changed', () => this._rebuild());
+        this._connect(global.window_manager, 'switch-workspace', () => this._rebuild());
+        this._connect(Main.layoutManager, 'monitors-changed', () => this._reposition());
+    }
+
+    _connect(obj, signal, cb) {
+        if (!obj)
+            return;
+        const id = obj.connect(signal, cb);
+        this._signals.push({obj, id});
+    }
+
+    _disconnectSignals() {
+        for (const {obj, id} of this._signals) {
+            try { obj.disconnect(id); } catch (_e) {}
+        }
+        this._signals = [];
+    }
+
+    _settings() {
+        return this._core?.settings ?? this._core?._settings ?? null;
+    }
+
+    _connectSettings() {
+        const settings = this._settings();
+        if (!settings)
+            return;
+        for (const key of ['dock-blur-sigma', 'dock-opacity', 'dock-radius']) {
+            try {
+                const id = settings.connect(`changed::${key}`, () => this._onSettingsChanged());
+                this._settingsIds.push(id);
+            } catch (_e) {
+                // key may not exist in older schema
+            }
+        }
+    }
+
+    _disconnectSettings() {
+        const settings = this._settings();
+        if (settings) {
+            for (const id of this._settingsIds) {
+                try { settings.disconnect(id); } catch (_e) {}
+            }
+        }
+        this._settingsIds = [];
+    }
+
+    _onSettingsChanged() {
+        if (!this._enabled)
+            return;
+        this._applyBlur();
+        this._applyDynamicStyles();
+    }
+
+    _getInt(key, fallback) {
+        try {
+            return this._settings()?.get_int(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
+    _getDouble(key, fallback) {
+        try {
+            return this._settings()?.get_double(key) ?? fallback;
+        } catch (_e) {
+            return fallback;
+        }
+    }
+
+    _reposition() {
+        if (!this._container)
+            return;
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor) {
+            this._container.hide();
+            return;
+        }
+        const width = monitor.width;
+        const height = 84;
+        const bottomMargin = 10;
+        this._container.set_position(monitor.x, monitor.y + monitor.height - height - bottomMargin);
+        this._container.set_size(width, height);
+        this._container.show();
+    }
+
+    _rebuild() {
+        if (!this._box)
+            return;
+        this._box.destroy_all_children();
+
+        const apps = this._getApps();
+        for (const app of apps)
+            this._box.add_child(this._createAppButton(app));
+    }
+
+    _getApps() {
+        const favs = this._appFavorites.getFavorites();
+        const seen = new Set(favs.map(a => a.get_id()));
+        const running = this._appSystem.get_running().filter(a => !seen.has(a.get_id()));
+        return [...favs, ...running];
+    }
+
+    _createAppButton(app) {
+        const running = app.get_n_windows() > 0;
+        const focused = this._tracker.focus_app === app;
+
+        const btn = new St.Button({
+            style_class: `gg-dock-item${running ? ' gg-dock-item-running' : ''}${focused ? ' gg-dock-item-focused' : ''}`,
+            reactive: true,
+            can_focus: true,
+            track_hover: true,
+        });
+
+        const icon = app.create_icon_texture(42);
+        icon.style_class = 'gg-dock-icon';
+
+        const dot = new St.Widget({
+            style_class: `gg-dock-dot${running ? ' gg-dock-dot-running' : ''}`,
+        });
+
+        const inner = new St.BoxLayout({
+            vertical: true,
+            x_align: Clutter.ActorAlign.CENTER,
+            style_class: 'gg-dock-item-inner',
+        });
+        inner.add_child(icon);
+        inner.add_child(dot);
+        btn.set_child(inner);
+
+        btn.connect('clicked', () => this._activateApp(app));
+        btn.connect('button-press-event', (_actor, event) => {
+            if (event.get_button() === 3) {
+                // Right click - for MVP, just activate/focus
+                this._activateApp(app);
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+
+        return btn;
+    }
+
+    _activateApp(app) {
+        if (!app)
+            return;
+        const windows = app.get_windows();
+        const focused = this._tracker.focus_app === app;
+        if (focused && windows.length > 0) {
+            // Simple toggle: minimize if focused (MVP behavior)
+            windows[0].minimize();
+            return;
+        }
+        if (windows.length > 0) {
+            Main.activateWindow(windows[0]);
+            return;
+        }
+        app.activate();
+    }
+
+    _applyBlur() {
+        const target = this._box;
+        if (!target)
+            return;
+        try {
+            const sigma = this._getInt('dock-blur-sigma', 24);
+            let effect = target.get_effect('gg-dock-blur');
+            if (!effect) {
+                effect = new Shell.BlurEffect({
+                    brightness: 0.80,
+                    mode: Shell.BlurMode?.BACKGROUND ?? 0,
+                });
+                target.add_effect_with_name('gg-dock-blur', effect);
+            }
+            if ('sigma' in effect)
+                effect.sigma = sigma;
+            if ('radius' in effect)
+                effect.radius = sigma;
+            this._blurEffect = effect;
+        } catch (error) {
+            this._blurEffect = null;
+            this._logger?.warn(`Dock blur unavailable, CSS fallback: ${error}`);
+        }
+    }
+
+    _removeBlur() {
+        const target = this._box;
+        if (!target) {
+            this._blurEffect = null;
+            return;
+        }
+        try {
+            if (target.get_effect('gg-dock-blur'))
+                target.remove_effect_by_name('gg-dock-blur');
+        } catch (error) {
+            this._logger?.warn(`Dock blur cleanup failed: ${error}`);
+        } finally {
+            this._blurEffect = null;
+        }
+    }
+
+    _applyDynamicStyles() {
+        if (!this._box)
+            return;
+        const opacity = Math.max(0, Math.min(1, this._getDouble('dock-opacity', 0.42)));
+        const radius = Math.max(0, Math.min(40, this._getInt('dock-radius', 22)));
+        this._box.set_style(
+            `background-color: rgba(34, 30, 26, ${opacity.toFixed(2)}); ` +
+            `border-radius: ${radius}px;`
+        );
+    }
+
+    _clearDynamicStyles() {
+        if (!this._box)
+            return;
+        try {
+            this._box.set_style(null);
+        } catch (_e) {}
+    }
+}

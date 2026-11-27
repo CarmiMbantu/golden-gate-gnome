@@ -39,7 +39,45 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             step: 1,
         }));
 
-        topbarGroup.add(this._createOpacityRow(settings));
+        topbarGroup.add(this._createOpacityRow({
+            settings,
+            key: 'topbar-opacity',
+            title: 'Background opacity',
+            subtitle: 'Topbar background translucency (0.00 - 1.00)',
+        }));
+
+        const dockGroup = new Adw.PreferencesGroup({
+            title: 'Dock',
+            description: 'Adjust Golden Gate dock appearance.',
+        });
+        page.add(dockGroup);
+
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-blur-sigma',
+            title: 'Blur intensity',
+            subtitle: 'Shell blur sigma/radius for the dock (0 = no blur)',
+            min: 0,
+            max: 60,
+            step: 1,
+        }));
+
+        dockGroup.add(this._createSpinRow({
+            settings,
+            key: 'dock-radius',
+            title: 'Dock radius',
+            subtitle: 'Corner radius for the dock container',
+            min: 0,
+            max: 40,
+            step: 1,
+        }));
+
+        dockGroup.add(this._createOpacityRow({
+            settings,
+            key: 'dock-opacity',
+            title: 'Background opacity',
+            subtitle: 'Dock background translucency (0.00 - 1.00)',
+        }));
 
         const infoGroup = new Adw.PreferencesGroup({
             title: 'About',
@@ -48,7 +86,7 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
 
         const infoRow = new Adw.ActionRow({
             title: 'Golden Gate GNOME',
-            subtitle: 'Settings apply live to the topbar module.',
+            subtitle: 'Settings apply live to topbar and dock modules.',
         });
         infoGroup.add(infoRow);
     }
@@ -75,17 +113,14 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
         return row;
     }
 
-    _createOpacityRow(settings) {
-        const row = new Adw.ActionRow({
-            title: 'Background opacity',
-            subtitle: 'Topbar background translucency (0.00 - 1.00)',
-        });
+    _createOpacityRow({settings, key, title, subtitle}) {
+        const row = new Adw.ActionRow({title, subtitle});
         const adjustment = new Gtk.Adjustment({
             lower: 0,
             upper: 1,
             step_increment: 0.01,
             page_increment: 0.05,
-            value: settings.get_double('topbar-opacity'),
+            value: settings.get_double(key),
         });
         const spin = new Gtk.SpinButton({
             adjustment,
@@ -94,7 +129,7 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             numeric: true,
         });
         spin.connect('value-changed', () => {
-            settings.set_double('topbar-opacity', spin.get_value());
+            settings.set_double(key, spin.get_value());
         });
         row.add_suffix(spin);
         row.activatable_widget = spin;
