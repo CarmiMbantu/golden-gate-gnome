@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5 - 2026-11-27
+
+- Topbar polish: warmer Golden Gate tint, subtle gold bottom border, stronger text contrast.
+
 ## 0.4.4 - 2026-11-27
 
 - Topbar glass tuning: stronger blur (sigma/radius 30), lighter translucency, top highlight border, adjusted gradient for liquid-glass feel.
