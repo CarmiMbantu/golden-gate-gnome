@@ -96,7 +96,7 @@ détail, mais c'est lui qui rend l'interface cohérente.
 ### Vérification réelle
 
 ```bash
-cd /home/legion/Templates/golden-gate-gnome
+cd /home/legion/Templates/GoldenGate/golden-gate-gnome
 ./install.sh
 ```
 
@@ -110,3 +110,20 @@ Puis, dans une session GNOME Shell 48 (Wayland) :
 
 Toute nouvelle animation doit être nettoyée dans `disable()` : les temporisateurs
 sont enregistrés dans `this._timers` et supprimés avec `GLib.source_remove()`.
+
+## Flou du Shell
+
+`core/extension/modules/shellBlur.js` complète l'effet liquid glass en appliquant
+`Shell.BlurEffect` en mode `BACKGROUND` aux surfaces du Shell que les modules
+Topbar et Dock ne gèrent pas déjà :
+
+- menus popup (paramètres rapides, calendrier, notifications) ;
+- vue d'ensemble ;
+- fenêtres modales et OSD ;
+- panneau/dock uniquement si leur propre flou est désactivé.
+
+Les réglages sont dans **Shell Blur** : `shell-blur-radius` (0 coupe l'effet),
+`shell-blur-brightness` et un interrupteur par famille de surface. Le module
+suit chaque effet nommé et déconnecte tous ses signaux dans `disable()` ; les
+menus popup sont détectés dynamiquement via le signal `actor-added` de
+`Main.uiGroup`.

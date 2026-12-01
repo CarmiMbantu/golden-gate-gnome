@@ -82,3 +82,19 @@ the animation, which is what keeps the dock reacting the same way in every mode.
 - Prefer `_refreshStates()` over `_rebuild()` for focus/window changes.
 - Verify on GNOME Shell 48 (Wayland) with multiple windows of the same app and
   confirm logs stay clean while switching `dot` → `dots` → `line` → `none`.
+
+## Shell blur
+
+`core/extension/modules/shellBlur.js` completes the liquid-glass look by
+applying `Shell.BlurEffect` in `BACKGROUND` mode to the Shell surfaces that the
+Topbar and Dock modules do not already cover:
+
+- popup menus (quick settings, calendar, notifications);
+- overview;
+- modal dialogs and OSD windows;
+- panel/dock only when their own blur setting is off.
+
+Settings live under **Shell Blur**: `shell-blur-radius` (0 disables),
+`shell-blur-brightness`, and one switch per surface family. The module tracks
+every named effect and disconnects every signal in `disable()`; popup menus are
+picked up dynamically through `Main.uiGroup`'s `actor-added` signal.

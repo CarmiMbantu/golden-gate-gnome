@@ -1,6 +1,7 @@
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -13,6 +14,8 @@ import {GGModuleRegistry} from './lib/moduleRegistry.js';
 import {detectConflicts, formatConflicts} from './lib/conflicts.js';
 import {GGTopbarModule} from './modules/topbar.js';
 import {GGDockModule} from './modules/dock.js';
+import {GGWindowControlsModule} from './modules/windowControls.js';
+import {GGShellBlurModule} from './modules/shellBlur.js';
 
 const VERSION = '0.12.0';
 const EXTENSION_NAME = 'Golden Gate GNOME';
@@ -37,6 +40,7 @@ export class GGCore {
             return;
 
         this._loadSettings();
+        this._registerBundledIconTheme();
         this._conflicts = detectConflicts();
         this._persistConflicts();
         this._registerModules();
@@ -100,11 +104,38 @@ export class GGCore {
         return this._conflicts;
     }
 
+    _registerBundledIconTheme() {
+        const iconTheme = St.IconTheme.get_default?.();
+        if (!iconTheme)
+            return;
+        const iconsParent = GLib.build_filenamev([
+            this._extension.path, 'assets', 'icons',
+        ]);
+        const themeDir = GLib.build_filenamev([iconsParent, 'GoldenGate-Icons']);
+        if (!GLib.file_test(themeDir, GLib.FileTest.IS_DIR))
+            return;
+        try {
+            if (iconTheme.prepend_search_path)
+                iconTheme.prepend_search_path(iconsParent);
+            else if (iconTheme.add_search_path)
+                iconTheme.add_search_path(iconDir);
+            else if (iconTheme.set_search_path && iconTheme.get_search_path) {
+                const paths = iconTheme.get_search_path() || [];
+                if (!paths.includes(iconDir))
+                    iconTheme.set_search_path([iconDir, ...paths]);
+            }
+        } catch (e) {
+            this._logger?.debug(`Icon theme search path unavailable: ${e}`);
+        }
+    }
+
     _registerModules() {
         if (this._registry.size > 0)
             return;
         this._registry.register(new GGTopbarModule(this));
         this._registry.register(new GGDockModule(this));
+        this._registry.register(new GGWindowControlsModule(this));
+        this._registry.register(new GGShellBlurModule(this));
     }
 
     _loadSettings() {
@@ -195,10 +226,21 @@ class GGIndicator extends PanelMenu.Button {
             style_class: 'panel-status-menu-box gg-indicator-box',
         });
 
-        const icon = new St.Icon({
-            icon_name: 'emblem-favorite-symbolic',
-            style_class: 'system-status-icon gg-indicator-icon',
-        });
+        const extPath = core?._extension?.path;
+        const logoPath = extPath
+            ? GLib.build_filenamev([extPath, 'assets', 'icons', 'GoldenGate-Icons', 'scalable', 'actions', 'golden-gate-logo-symbolic.svg'])
+            : null;
+        const hasLogo = logoPath && GLib.file_test(logoPath, GLib.FileTest.EXISTS);
+        const icon = hasLogo
+            ? new St.Icon({
+                gicon: new Gio.FileIcon({file: Gio.File.new_for_path(logoPath)}),
+                style_class: 'system-status-icon gg-indicator-icon',
+                icon_size: 16,
+            })
+            : new St.Icon({
+                icon_name: 'emblem-favorite-symbolic',
+                style_class: 'system-status-icon gg-indicator-icon',
+            });
 
         const label = new St.Label({
             text: 'GG',
