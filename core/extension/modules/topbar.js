@@ -1514,6 +1514,15 @@ export class GGTopbarModule {
             return;
         let name = this._getString('topbar-menu-icon', 'computer-symbolic') ||
                    'computer-symbolic';
+        // White Apple mark extracted from the supplied reference image: this
+        // is the new first icon at the far left, replacing the gear.
+        if (name === 'apple-white' || name === 'apple-white-symbolic') {
+            this._setBundledOrThemeIcon(this._systemIcon, {
+                bundledParts: ['assets', 'icons', 'apple-white.png'],
+                iconName: name,
+            });
+            return;
+        }
         const useGGLogo = name === 'golden-gate-symbolic' || name === 'golden-gate-logo-symbolic';
         if (useGGLogo) {
             this._setBundledOrThemeIcon(this._systemIcon, {
@@ -1821,18 +1830,32 @@ export class GGTopbarModule {
                 style_class: 'gg-topbar-control-icon',
                 icon_size: 16,
             });
-            const bundled = this._bundledIconPath(
-                'assets', 'icons', 'GoldenGate-Icons', 'scalable', 'status',
-                'golden-gate-control-center-symbolic.svg');
-            if (bundled) {
+            // The control-centre trigger is the second gear of the top bar.
+            // It uses the second image supplied by the user, not the Apple
+            // mark used by the far-left system icon.
+            const secondGear = this._bundledIconPath('assets', 'icons',
+                'control-center-gear.png');
+            if (secondGear) {
                 try {
                     this._controlCenterIcon.gicon =
-                        new Gio.FileIcon({file: Gio.File.new_for_path(bundled)});
-                } catch (_e) {
+                        new Gio.FileIcon({file: Gio.File.new_for_path(secondGear)});
+                    this._controlCenterIcon.icon_name = null;
+                } catch (_e) {}
+            }
+            if (!this._controlCenterIcon.gicon) {
+                const bundled = this._bundledIconPath(
+                    'assets', 'icons', 'GoldenGate-Icons', 'scalable', 'status',
+                    'golden-gate-control-center-symbolic.svg');
+                if (bundled) {
+                    try {
+                        this._controlCenterIcon.gicon =
+                            new Gio.FileIcon({file: Gio.File.new_for_path(bundled)});
+                    } catch (_e) {
+                        this._controlCenterIcon.icon_name = 'preferences-system-symbolic';
+                    }
+                } else {
                     this._controlCenterIcon.icon_name = 'preferences-system-symbolic';
                 }
-            } else {
-                this._controlCenterIcon.icon_name = 'preferences-system-symbolic';
             }
         }
 
