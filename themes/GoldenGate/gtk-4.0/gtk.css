@@ -1,0 +1,132 @@
+/*
+ * Golden Gate GTK4 / libadwaita skeleton.
+ * Liquid Glass language: translucent surfaces, 1px specular border, 14px containers, 8px controls.
+ * Note: libadwaita apps use named colors; this file sets the main palette and provides
+ * lightweight overrides. Full libadwaita parity requires GTK4/libadwaita-aware styling.
+ */
+@import url("../tokens/golden-gate-tokens.css");
+
+/* Named colors used by libadwaita */
+@define-color accent_bg_color #F5B041;
+@define-color accent_fg_color #1F1A14;
+@define-color accent_color #F5B041;
+@define-color window_bg_color #1C1814;
+@define-color window_fg_color #F7F3EA;
+@define-color view_bg_color #211C18;
+@define-color view_fg_color #F7F3EA;
+@define-color headerbar_bg_color rgba(38, 33, 28, 0.78);
+@define-color headerbar_fg_color #F7F3EA;
+@define-color headerbar_border_color rgba(255, 255, 255, 0.16);
+@define-color headerbar_backdrop_color rgba(28, 24, 20, 0.62);
+@define-color card_bg_color rgba(255, 255, 255, 0.08);
+@define-color card_fg_color #F7F3EA;
+@define-color popover_bg_color rgba(36, 33, 30, 0.92);
+@define-color popover_fg_color #F7F3EA;
+@define-color dialog_bg_color rgba(36, 33, 30, 0.94);
+@define-color dialog_fg_color #F7F3EA;
+@define-color sidebar_bg_color rgba(28, 24, 20, 0.72);
+@define-color sidebar_fg_color #F7F3EA;
+@define-color sidebar_backdrop_color rgba(28, 24, 20, 0.56);
+@define-color warning_bg_color #FFB84D;
+@define-color warning_fg_color #1F1A14;
+@define-color error_bg_color #FF6B6B;
+@define-color error_fg_color #1F1A14;
+@define-color success_bg_color #7ED957;
+@define-color success_fg_color #1F1A14;
+
+window,
+.background {
+  background-color: @window_bg_color;
+  color: @window_fg_color;
+}
+
+/* Headerbar / titlebar - macOS-like clean glass */
+headerbar {
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(180deg, rgba(58, 50, 42, 0.78), rgba(38, 33, 28, 0.72));
+  color: @headerbar_fg_color;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+headerbar:backdrop {
+  background: rgba(28, 24, 20, 0.62);
+  color: rgba(247, 243, 234, 0.72);
+}
+
+/* Window controls - macOS traffic lights */
+windowcontrols button {
+  min-width: 14px;
+  min-height: 14px;
+  padding: 0;
+  margin: 0 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.30);
+}
+
+windowcontrols button.close { background-color: #ff5f57; }
+windowcontrols button.minimize { background-color: #febc2e; }
+windowcontrols button.maximize { background-color: #28c840; }
+windowcontrols button:hover { filter: brightness(1.08); }
+windowcontrols button image { opacity: 0; }
+windowcontrols:hover button image { opacity: 1; }
+
+/* Buttons / controls */
+button {
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: @window_fg_color;
+}
+
+button:hover {
+  background: rgba(245, 176, 65, 0.14);
+  border-color: rgba(245, 176, 65, 0.35);
+}
+
+button.suggested-action {
+  background: linear-gradient(135deg, #F5D27A, #F5B041 45%, #C98A1F);
+  color: #1F1A14;
+  border-color: rgba(255, 248, 236, 0.45);
+}
+
+/* Cards / popovers / sidebars */
+.card, .boxed-list, listview, columnview {
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+popover > contents, popover > arrow {
+  background-color: @popover_bg_color;
+  color: @popover_fg_color;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.sidebar {
+  background-color: @sidebar_bg_color;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Inputs */
+entry, spinbutton, searchentry {
+  border-radius: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: @window_fg_color;
+}
+
+entry:focus-within, searchentry:focus-within {
+  border-color: rgba(245, 176, 65, 0.55);
+  box-shadow: 0 0 0 2px rgba(245, 176, 65, 0.18);
+}
+
+selection { background-color: rgba(245, 176, 65, 0.32); color: #fff8ec; }

@@ -46,6 +46,25 @@ cp -a "$SRC_DIR" "$DEST_DIR"
 
 log "Installed extension files to: $DEST_DIR"
 
+# --- Install icon theme + generate GG icons for every installed app ---
+ICON_DEST="$HOME/.local/share/icons/GoldenGate-Icons"
+ICON_SRC="$SCRIPT_DIR/icons/GoldenGate-Icons"
+GEN_SCRIPT="$SCRIPT_DIR/tools/generate-app-icons/generate_app_icons.py"
+
+if [ -d "$ICON_SRC" ]; then
+  mkdir -p "$(dirname "$ICON_DEST")"
+  rm -rf "$ICON_DEST"
+  cp -a "$ICON_SRC" "$ICON_DEST"
+  log "Installed icon theme to: $ICON_DEST"
+  if command -v python3 >/dev/null 2>&1 && [ -f "$GEN_SCRIPT" ]; then
+    log "Generating GG icons for installed apps..."
+    python3 "$GEN_SCRIPT" --theme "$ICON_DEST" || warn "Icon generation failed; theme still installed"
+  fi
+  if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -f -t "$ICON_DEST" >/dev/null 2>&1 || warn "Icon cache update failed"
+  fi
+fi
+
 if gnome-extensions enable "$UUID" >/dev/null 2>&1; then
   log "Extension enabled: $UUID"
 else

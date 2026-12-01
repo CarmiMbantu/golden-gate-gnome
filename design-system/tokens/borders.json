@@ -1,0 +1,14 @@
+{
+  "meta": { "name": "Golden Gate GNOME Borders", "version": "0.1.0" },
+  "width": {
+    "hairline": "1px",
+    "focus": "2px"
+  },
+  "style": {
+    "specularLight": "rgba(255, 255, 255, 0.55)",
+    "specularLightSubtle": "rgba(255, 255, 255, 0.18)",
+    "specularDark": "rgba(255, 255, 255, 0.16)",
+    "subtleDark": "rgba(255, 255, 255, 0.08)",
+    "accent": "rgba(245, 176, 65, 0.45)"
+  }
+}

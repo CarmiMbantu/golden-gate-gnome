@@ -1,11 +1,13 @@
 {
-  "meta": { "name": "Golden Gate GNOME Radii", "version": "0.1.0" },
+  "meta": { "name": "Golden Gate GNOME Radii", "version": "0.2.0" },
   "radii": {
     "xs": 6,
     "sm": 10,
     "md": 14,
     "lg": 20,
     "xl": 28,
-    "pill": 999
+    "pill": 999,
+    "window": 14,
+    "control": 8
   }
 }

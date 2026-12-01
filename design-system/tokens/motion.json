@@ -1,5 +1,5 @@
 {
-  "meta": { "name": "Golden Gate GNOME Motion", "version": "0.1.0" },
+  "meta": { "name": "Golden Gate GNOME Motion", "version": "0.2.0" },
   "duration": {
     "fast": 120,
     "normal": 220,

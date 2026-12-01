@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Original Golden Gate mark: stylized bridge arch, not Apple proprietary -->
+  <g fill="#bebebe">
+    <rect x="2" y="3" width="1.4" height="10" rx="0.3"/>
+    <rect x="12.6" y="3" width="1.4" height="10" rx="0.3"/>
+    <path d="M2.7 5.2h10.6v1.2H2.7z"/>
+    <path d="M3.4 6.2c1.3 3.4 3 5.2 4.6 5.2s3.3-1.8 4.6-5.2l1.1.4c-1.4 3.9-3.4 6-5.7 6S3.7 10.5 2.3 6.6z"/>
+    <path d="M2 12h12v1H2z"/>
+  </g>
+</svg>

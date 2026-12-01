@@ -1,0 +1,20 @@
+{
+  "meta": { "name": "Golden Gate GNOME Typography", "version": "0.1.0" },
+  "fontFamily": {
+    "ui": "Cantarell, 'SF Pro Text', 'Helvetica Neue', sans-serif",
+    "mono": "'JetBrains Mono', 'SF Mono', monospace"
+  },
+  "size": {
+    "xs": "10px",
+    "sm": "11px",
+    "md": "13px",
+    "lg": "15px",
+    "xl": "20px"
+  },
+  "weight": {
+    "regular": 400,
+    "medium": 500,
+    "semibold": 600,
+    "bold": 700
+  }
+}

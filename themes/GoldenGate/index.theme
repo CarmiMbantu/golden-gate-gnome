@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=GoldenGate
+Comment=Golden Gate Liquid Glass theme (Shell + GTK3 + GTK4 skeleton)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=GoldenGate
+MetacityTheme=GoldenGate
+IconTheme=GoldenGate-Icons
+ButtonLayout=close,minimize,maximize:

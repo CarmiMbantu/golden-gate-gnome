@@ -1,0 +1,33 @@
+[Icon Theme]
+Name=GoldenGate-Icons
+Comment=Golden Gate Liquid Glass icon pack (GG-owned icons, inherits system app icons)
+Inherits=Adwaita,hicolor
+Directories=scalable/actions,scalable/status,scalable/places,scalable/apps
+
+[scalable/actions]
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Actions
+
+[scalable/status]
+Size=16
+MinSize=8
+MaxSize=512
+Type=Scalable
+Context=Status
+
+[scalable/places]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Places
+
+[scalable/apps]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications

@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "name": "Golden Gate GNOME Geometry",
+    "version": "0.1.0",
+    "source": "Mapped from macos-golden-gate-liquid-kde reference (DockMetrics.qml, DockIcon.qml, docs/menu-reference-comparison.md). Values are GNOME-mapped, not copied assets."
+  },
+  "dock": {
+    "iconSize": 39,
+    "safeArea": 56,
+    "iconCanvas": 64,
+    "trashArtworkHeight": 53,
+    "edgeMargin": 0,
+    "spacing": 4,
+    "magnification": 1.09,
+    "magnifyDurationMs": 140,
+    "magnifyEasing": "ease-out-cubic",
+    "compact": true
+  },
+  "menu": {
+    "cornerExtent": 17,
+    "contentInset": 5,
+    "selectedRowRadius": 8,
+    "referenceRowHeight": 24,
+    "borderWidth": 1,
+    "shape": "continuous-squircle"
+  },
+  "icon": {
+    "squircleExponent": 4,
+    "topbarSymbolicViewBox": 16,
+    "topbarSymbolicInset": 1
+  }
+}

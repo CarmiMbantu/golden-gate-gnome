@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Original Golden Gate folder-download icon. SPDX-License-Identifier: CC0-1.0 -->
+  <defs>
+    <linearGradient id="fdb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4FC3F7"/>
+      <stop offset="100%" stop-color="#1565C0"/>
+    </linearGradient>
+    <linearGradient id="fdf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#81D4FA"/>
+      <stop offset="100%" stop-color="#1E88E5"/>
+    </linearGradient>
+  </defs>
+  <path d="M8 18c0-3.3 2.7-6 6-6h12c1.7 0 3.3.7 4.4 2l2.2 2.5c.6.7 1.5 1.1 2.4 1.1H50c3.3 0 6 2.7 6 6v1H8z" fill="url(#fdb)"/>
+  <rect x="8" y="22" width="48" height="32" rx="6" fill="url(#fdf)" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+  <g fill="none" stroke="rgba(255,255,255,0.95)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 29v14"/>
+    <path d="M26 38l6 6 6-6"/>
+    <path d="M24 47h16"/>
+  </g>
+</svg>
