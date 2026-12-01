@@ -44,6 +44,7 @@ export default class GoldenGatePreferences extends ExtensionPreferences {
             title: 'System menu icon',
             subtitle: 'Icon shown at the far left of the top bar',
             values: [
+                'apple-white',
                 'computer-symbolic',
                 'go-home-symbolic',
                 'preferences-system-symbolic',
